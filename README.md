@@ -35,5 +35,8 @@ The tests drive the game at `http://127.0.0.1:8102/`, so start the server first.
 
 ## Deploy
 
-GitHub Pages from `main`, custom domain in `CNAME` (`calm.332321.xyz`). The DNS
-record is a CNAME from `calm` to `aravinth-earth.github.io`.
+Cloudflare Workers static assets. `wrangler.jsonc` sets the asset directory and
+the custom domain, so a merge to `main` deploys automatically through Workers
+Builds; `npx wrangler deploy` does the same by hand.
+
+Live: https://calm.332321.xyz

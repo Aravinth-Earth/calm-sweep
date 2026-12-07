@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calm-sweep",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    { "pattern": "calm.332321.xyz", "custom_domain": true }
+  ]
+}
