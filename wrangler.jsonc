@@ -7,5 +7,8 @@
   },
   "routes": [
     { "pattern": "calm.332321.xyz", "custom_domain": true }
-  ]
+  ],
+  /* Preview builds on pull requests run `wrangler preview`, which refuses to
+     start without this block. It can be empty. */
+  "previews": {}
 }
