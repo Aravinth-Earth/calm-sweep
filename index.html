@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="current">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        />
+        <title>Calm Sweep</title>
+    <meta name="description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta property="og:title" content="Calm Sweep" />
+    <meta property="og:description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta property="og:image" content="https://calm.332321.xyz/assets/og-image.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Calm Sweep" />
+    <meta name="twitter:description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta name="twitter:image" content="https://calm.332321.xyz/assets/og-image.png" />
+            <link rel="stylesheet" href="/assets/tokens.css" />
+    <link rel="stylesheet" href="/assets/base.css" />
+        <link rel="stylesheet" href="css/variables.css" />
+        <link rel="stylesheet" href="css/base.css" />
+        <link rel="stylesheet" href="css/home.css" />
+        <link rel="stylesheet" href="css/game.css" />
+        <link rel="stylesheet" href="css/board.css" />
+        <link rel="stylesheet" href="css/tiles.css" />
+        <link rel="stylesheet" href="css/animations.css" />
+        <link rel="stylesheet" href="css/responsive.css" />
+        <link rel="stylesheet" href="/assets/a11y.css">
+    <link rel="stylesheet" href="/assets/themes.css" />
+    <link rel="stylesheet" href="/assets/shell.css" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="canonical" href="https://calm.332321.xyz/" />
+    <meta property="og:url" content="https://calm.332321.xyz/" />
+    <meta property="og:site_name" content="Aravinth" />
+    <script>
+            /* site-theme:applies-before-paint */
+            (function () {
+                try {
+                    var THEMES = ['current', 'light'];
+                    var saved = localStorage.getItem('site-theme');
+                    // Validate before applying. An unknown value would fall
+                    // through to the default tokens -- an unpainted page --
+                    // and, because the switcher only reads valid keys, it
+                    // would never be repaired. The switcher writes the
+                    // resolved value back, so an invalid one self-heals.
+                    if (saved && THEMES.indexOf(saved) !== -1) {
+                        document.documentElement.setAttribute('data-theme', saved);
+                    } else if (
+                        window.matchMedia &&
+                        window.matchMedia('(prefers-color-scheme: light)').matches
+                    ) {
+                        document.documentElement.setAttribute('data-theme', 'light');
+                    } else {
+                        document.documentElement.setAttribute('data-theme', 'current');
+                    }
+                } catch (e) {
+                    /* storage unavailable -- the default theme is fine */
+                }
+            })();
+        </script>
+    </head>
+    <body class="has-site-frame">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="site-frame">
+    <div class="sf-inner">
+        <a class="sf-brand" href="/">Aravinth<span>.</span></a>
+        <span class="sf-tool">Calm Sweep</span>
+        <nav aria-label="Site">
+            <a class="sf-link" href="https://tools.332321.xyz/">All tools</a>
+            <button class="sf-theme" type="button" data-site-theme aria-label="Switch to the paper palette">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"></path></svg>
+            </button>
+        </nav>
+    </div>
+</header>
+
+        <div class="app">
+            <main class="shell" aria-live="polite" id="main-content" tabindex="-1">
+                <header class="topbar">
+                    <div class="brand">
+                        <div class="eyebrow">Calm attention game</div>
+                        <h1>Calm Sweep</h1>
+                    </div>
+                    <button
+                        id="soundBtn"
+                        class="icon-btn"
+                        type="button"
+                        aria-pressed="false"
+                        aria-label="Toggle sound"
+                    >
+                        🔈
+                    </button>
+                </header>
+
+                <section class="content">
+                    <section id="home" class="screen home active panel hero">
+                        <div class="hero-grid">
+                            <div>
+                                <p class="subtle">
+                                    A dark, soothing visual scanning game. Find
+                                    the matching symbols, stay gentle, and let
+                                    focus build without pressure.
+                                </p>
+                                <div class="chips" style="margin-top: 14px">
+                                    <span class="chip">Mobile-first</span>
+                                    <span class="chip">Local-only stats</span>
+                                    <span class="chip">Short rounds</span>
+                                </div>
+                                <div class="actions home-actions" style="margin-top: 16px">
+                                    <button
+                                        id="startBtn"
+                                        class="btn btn-primary"
+                                        type="button"
+                                        aria-labelledby="startBtnLabel"
+                                    >
+                                        <span class="btn-icon" aria-hidden="true">▶</span>
+                                        <span class="btn-label" id="startBtnLabel">Start session</span>
+                                    </button>
+                                    <button
+                                        id="viewStatsBtn"
+                                        class="btn btn-compact"
+                                        type="button"
+                                        aria-labelledby="viewStatsBtnLabel"
+                                    >
+                                        <span class="btn-icon" aria-hidden="true">↗</span>
+                                        <span class="btn-label" id="viewStatsBtnLabel">View stats</span>
+                                    </button>
+                                    <button
+                                        id="resetStatsBtn"
+                                        class="btn btn-compact"
+                                        type="button"
+                                        aria-labelledby="resetStatsBtnLabel"
+                                    >
+                                        <span class="btn-icon" aria-hidden="true">↺</span>
+                                        <span class="btn-label" id="resetStatsBtnLabel">Reset local stats</span>
+                                    </button>
+                                </div>
+                                <div class="difficulty-row" style="margin-top: 10px">
+                                    <span class="stat-label">Difficulty</span>
+                                    <div class="difficulty-buttons" id="difficultyButtons">
+                                        <button class="chip difficulty-btn active" data-difficulty="easy" type="button">Easy</button>
+                                        <button class="chip difficulty-btn" data-difficulty="medium" type="button">Medium</button>
+                                        <button class="chip difficulty-btn" data-difficulty="hard" type="button">Hard</button>
+                                        <button class="chip difficulty-btn" data-difficulty="extraHard" type="button">Extra hard</button>
+                                    </div>
+                                </div>
+                                <div class="lang-row">
+                                    <span class="stat-label" data-i18n="languageLabel">Language</span>
+                                    <div class="lang-buttons" id="languageButtons">
+                                        <button class="chip lang-btn active" data-language="en" type="button">English</button>
+                                        <button class="chip lang-btn" data-language="ta" type="button" lang="ta">தமிழ்</button>
+                                    </div>
+                                </div>
+                                <div class="mode-row">
+                                    <span class="stat-label">Mode</span>
+                                    <div class="mode-buttons" id="modeButtons">
+                                        <button class="chip mode-btn active" data-mode="color" type="button">Color+Shape</button>
+                                        <button class="chip mode-btn" data-mode="shape" type="button">Shape only</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="panel"
+                                style="padding: 14px; border-radius: 20px"
+                            >
+                                <div class="stat-label">How to play</div>
+                                <p class="subtle" style="margin-top: 0">
+                                    Tap only the symbols that match the target
+                                    shown at the top. Correct taps fade away.
+                                    Wrong taps add a small penalty.
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="footer-note">
+                            Inspired by attention-style scanning mechanics for
+                            play and practice. Not a clinical assessment.
+                        </p>
+                    </section>
+
+                    <section id="stats" hidden class="screen stats-screen panel" aria-labelledby="statsTitle">
+                        <div>
+                            <div class="eyebrow">Local stats</div>
+                            <h2 id="statsTitle">Your device-only progress</h2>
+                        </div>
+                        <div class="stats-grid" id="lifetimeStats"></div>
+                        <div class="actions">
+                            <button id="statsBackBtn" class="btn btn-primary" type="button">
+                                Back to home
+                            </button>
+                        </div>
+                    </section>
+
+                    <section id="gameWrap" hidden class="screen game-wrap">
+                        <div class="game-top">
+                            <div class="game-target-shape">
+                                <div class="target-shape-box" id="targetShapeBox">
+                                    <span id="targetShape" class="shape-big"></span>
+                                </div>
+                                <span id="targetRemaining" class="target-count">0</span>
+                            </div>
+                            <div class="game-timer">
+                                <div class="ring" id="ring">
+                                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                                        <circle class="ring-bg" cx="50" cy="50" r="42"/>
+                                        <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42"/>
+                                    </svg>
+                                    <span id="timeText">60</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="board-wrapper">
+                            <div id="board" class="game-board" role="grid" aria-label="Game board"></div>
+                        </div>
+
+                        <div class="game-actions">
+                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats">📊</button>
+                            <button id="restartBtn" class="action-btn" type="button" aria-label="Restart">↺</button>
+                            <button id="pauseBtn" class="action-btn" type="button" aria-pressed="false">⏸</button>
+                            <button id="backBtn" class="action-btn" type="button" aria-label="Home">⌂</button>
+                        </div>
+
+                        <div id="statsBar" class="stats-bar" hidden>
+                            <span><b>R</b> <span id="roundValue">1</span></span>
+                            <span><b>S</b> <span id="scoreValue">0</span></span>
+                            <span><b>H</b> <span id="hitsValue">0</span></span>
+                            <span><b>W</b> <span id="wrongValue">0</span></span>
+                            <span><b>L</b> <span id="remainingValue">0</span></span>
+                        </div>
+
+                        <div id="pauseOverlay" class="pause-overlay" hidden>
+                            <div class="pause-card">
+                                <h3>Paused</h3>
+                                <p class="subtle" style="margin: 0">The board is hidden until you resume.</p>
+                                <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="results"
+                        hidden
+                        class="screen results-screen results panel"
+                        aria-labelledby="resultsTitle"
+                    >
+                        <div>
+                            <div class="eyebrow">Round complete</div>
+                            <h2 id="resultsTitle">Your calm sweep summary</h2>
+                            <p class="subtle">
+                                A gentle snapshot of this round, saved only on
+                                this device.
+                            </p>
+                        </div>
+
+                        <div class="results-grid" id="resultsGrid"></div>
+
+                        <div class="actions">
+                            <button
+                                id="playAgainBtn"
+                                class="btn btn-primary"
+                                type="button"
+                            >
+                                Play again
+                            </button>
+                            <button id="homeBtn" class="btn" type="button">
+                                Home
+                            </button>
+                        </div>
+                    </section>
+                </section>
+            </main>
+        </div>
+        
+        <script src="js/data.js"></script>
+        <script src="js/state.js"></script>
+        <script src="js/audio.js"></script>
+        <script src="js/ui.js"></script>
+        <script src="js/game-core.js"></script>
+        <script src="js/game-play.js"></script>
+        <script src="js/flow.js"></script>
+        <script src="js/stats.js"></script>
+        <script src="js/i18n.js"></script>
+        <script src="js/init.js"></script>
+            </div>
+    
+<footer class="site-frame-foot">
+    <div class="sf-foot-inner">
+        <span class="sf-foot-brand">Aravinth<span>.</span></span>
+        <nav aria-label="Site footer">
+            <a href="https://tools.332321.xyz/">More tools</a>
+            <a href="https://github.com/Aravinth-Earth/calm-sweep" target="_blank" rel="noopener">Source</a>
+            <a class="sf-foot-link" href="/privacy.html">Privacy</a>
+        </nav>
+    </div>
+</footer>
+<script src="/assets/shell.js" defer></script>
+</body>
+</html>
