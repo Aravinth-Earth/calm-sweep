@@ -6,6 +6,7 @@
                 if (!state.running || state.ended) return;
                 state.paused = paused;
                 els.pauseBtn.setAttribute("aria-pressed", String(paused));
+                els.pauseBtn.setAttribute("aria-label", paused ? "Resume" : "Pause");
                 if (paused) {
                     clearTimer();
                     els.pauseOverlay.hidden = false;
