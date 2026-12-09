@@ -167,8 +167,8 @@
 
   /* ---- Text ----------------------------------------------------------- */
   --text-primary: var(--slate-200, #c9d1d9);
-  --text-secondary: var(--slate-300, #8b949e);
-  --text-muted: var(--slate-400, #6e7681);
+  --text-secondary: var(--slate-300, #a5acb3);
+  --text-muted: var(--slate-400, #a1a7ae);
   --text-inverse: var(--slate-950, #0a0c10);
 
   /* ---- Accent --------------------------------------------------------- */
