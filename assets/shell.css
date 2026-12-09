@@ -69,7 +69,9 @@ header.site-frame {
     font-size: 0.66rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-muted, #857c6a);
+    /* Muted is 3.2:1 on this header strip; the tool name is a label, not
+       decoration, so it uses the body-secondary step (WCAG 1.4.3). */
+    color: var(--text-secondary, #c9d1d9);
     padding-left: 0.85rem;
     border-left: 1px solid var(--border-strong, #403a2d);
     white-space: nowrap;
