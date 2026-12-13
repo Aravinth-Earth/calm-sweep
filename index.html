@@ -116,7 +116,7 @@
                                         class="btn btn-primary"
                                         type="button"
                                         aria-labelledby="startBtnLabel"
-                                    >
+                                     data-e="calm:start">
                                         <span class="btn-icon" aria-hidden="true">▶</span>
                                         <span class="btn-label" id="startBtnLabel">Start session</span>
                                     </button>
@@ -125,7 +125,7 @@
                                         class="btn btn-compact"
                                         type="button"
                                         aria-labelledby="viewStatsBtnLabel"
-                                    >
+                                     data-e="calm:stats">
                                         <span class="btn-icon" aria-hidden="true">↗</span>
                                         <span class="btn-label" id="viewStatsBtnLabel">View stats</span>
                                     </button>
@@ -142,24 +142,24 @@
                                 <div class="difficulty-row" style="margin-top: 10px">
                                     <span class="stat-label">Difficulty</span>
                                     <div class="difficulty-buttons" id="difficultyButtons">
-                                        <button class="chip difficulty-btn active" data-difficulty="easy" type="button">Easy</button>
-                                        <button class="chip difficulty-btn" data-difficulty="medium" type="button">Medium</button>
-                                        <button class="chip difficulty-btn" data-difficulty="hard" type="button">Hard</button>
-                                        <button class="chip difficulty-btn" data-difficulty="extraHard" type="button">Extra hard</button>
+                                        <button class="chip difficulty-btn active" data-difficulty="easy" data-e="calm:difficulty-easy" type="button">Easy</button>
+                                        <button class="chip difficulty-btn" data-difficulty="medium" data-e="calm:difficulty-medium" type="button">Medium</button>
+                                        <button class="chip difficulty-btn" data-difficulty="hard" data-e="calm:difficulty-hard" type="button">Hard</button>
+                                        <button class="chip difficulty-btn" data-difficulty="extraHard" data-e="calm:difficulty-extra-hard" type="button">Extra hard</button>
                                     </div>
                                 </div>
                                 <div class="lang-row">
                                     <span class="stat-label" data-i18n="languageLabel">Language</span>
                                     <div class="lang-buttons" id="languageButtons">
-                                        <button class="chip lang-btn active" data-language="en" type="button">English</button>
-                                        <button class="chip lang-btn" data-language="ta" type="button" lang="ta">தமிழ்</button>
+                                        <button class="chip lang-btn active" data-language="en" data-e="calm:lang-en" type="button">English</button>
+                                        <button class="chip lang-btn" data-language="ta" data-e="calm:lang-ta" type="button" lang="ta">தமிழ்</button>
                                     </div>
                                 </div>
                                 <div class="mode-row">
                                     <span class="stat-label">Mode</span>
                                     <div class="mode-buttons" id="modeButtons">
-                                        <button class="chip mode-btn active" data-mode="color" type="button">Color+Shape</button>
-                                        <button class="chip mode-btn" data-mode="shape" type="button">Shape only</button>
+                                        <button class="chip mode-btn active" data-mode="color" data-e="calm:mode-color" type="button">Color+Shape</button>
+                                        <button class="chip mode-btn" data-mode="shape" data-e="calm:mode-shape" type="button">Shape only</button>
                                     </div>
                                 </div>
                             </div>
@@ -299,5 +299,6 @@
     </div>
 </footer>
 <script src="/assets/shell.js" defer></script>
+<script src="/e.js" defer></script>
 </body>
 </html>
