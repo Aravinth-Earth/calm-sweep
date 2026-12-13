@@ -99,6 +99,26 @@
                 }
             });
 
+            // One close signal per session, only while a round is live and the
+            // session has not already been reported by calm:session_end.
+            function reportSessionClose(reason) {
+                if (state._sessionCloseSent || state.ended || !state.running)
+                    return;
+                state._sessionCloseSent = true;
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:session_close",
+                        `${state.difficulty}:${reason}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}`,
+                    );
+            }
+
+            window.addEventListener("pagehide", () =>
+                reportSessionClose("pagehide"),
+            );
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) reportSessionClose("hidden");
+            });
+
             const prefs = loadPrefs();
             state.difficulty = prefs.difficulty === "medium" || prefs.difficulty === "hard" || prefs.difficulty === "extraHard"
                 ? prefs.difficulty

@@ -64,6 +64,7 @@
                     tileEl.classList.add("correct", "done");
                     setTimeout(() => tileEl.classList.remove("correct"), 280);
                     playTone(720, 0.03, "sine");
+                    recordCorrectGap();
                 } else {
                     state.wrong += 1;
                     state.score = Math.max(0, state.score - 3);
@@ -102,6 +103,26 @@
                 state._lastHudUpdate = performance.now();
             }
 
+            // Insight values are sanitised to 32 chars: floor, clamp and drop
+            // anything non-finite so a field can never grow past its budget.
+            function insightField(value, max) {
+                const n = Math.floor(Number(value));
+                return Number.isFinite(n) ? Math.max(0, Math.min(n, max)) : 0;
+            }
+
+            // Aggregate correct-tap gaps inside the round; round_done reports
+            // them once, so there is no per-tap insights() call.
+            function recordCorrectGap() {
+                const now = performance.now();
+                const timing = state._roundTiming;
+                const from = timing.lastAt ?? state._roundStartedAt;
+                const gap = now - from;
+                if (gap < 500) timing.fast += 1;
+                else if (gap < 1500) timing.mid += 1;
+                else timing.slow += 1;
+                timing.lastAt = now;
+            }
+
             function startSession() {
                 clearTimer();
                 clearAdvance();
@@ -113,6 +134,8 @@
                 state.hits = 0;
                 state.wrong = 0;
                 state.bonusSeconds = 0;
+                state._sessionCloseSent = false;
+                state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 syncDifficultyButtons();
                 if (typeof window.insights === "function")
                     window.insights(
