@@ -9,6 +9,10 @@
                 state.bonusSeconds = 0;
                 state.timeLeft = state.roundDuration;
                 state.startedAt = performance.now();
+                // Round-start clock for the round_done timing fields. Kept
+                // separate from startedAt, which wrong taps and pause shift.
+                state._roundStartedAt = performance.now();
+                state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
@@ -69,11 +73,21 @@
                 state.score += Math.round(state.timeLeft * 2);
                 updateHUD();
                 playTone(960, 0.07, "sine");
-                if (typeof window.insights === "function")
+                if (typeof window.insights === "function") {
+                    const timing = state._roundTiming || {
+                        fast: 0,
+                        mid: 0,
+                        slow: 0,
+                    };
+                    const now = performance.now();
+                    const seconds = Math.floor(
+                        (now - (state._roundStartedAt || now)) / 1000,
+                    );
                     window.insights(
                         "calm:round_done",
-                        `${state.difficulty}:${state.sessionRound}:${state.hits}:${state.wrong}`,
+                        `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}`,
                     );
+                }
 
                 state.advanceId = setTimeout(() => {
                     state.sessionRound += 1;
