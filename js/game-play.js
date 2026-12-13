@@ -39,6 +39,7 @@
                             : `${colorName(item.color)} ${shapeName(item.shape)}`,
                     );
                     button.dataset.id = item.id;
+                    button.dataset.e = "calm:tile";
                     button.innerHTML = createShapeSVG(
                         item.shape,
                         tileColor || item.color.hex,
@@ -113,6 +114,11 @@
                 state.wrong = 0;
                 state.bonusSeconds = 0;
                 syncDifficultyButtons();
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:session_start",
+                        `${state.difficulty}:${state.mode}:${state.language}`,
+                    );
                 beginRound();
             }
 

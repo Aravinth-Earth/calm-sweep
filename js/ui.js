@@ -8,6 +8,11 @@
                 els.pauseBtn.setAttribute("aria-pressed", String(paused));
                 els.pauseBtn.setAttribute("aria-label", paused ? "Resume" : "Pause");
                 if (paused) {
+                    if (typeof window.insights === "function")
+                        window.insights(
+                            "calm:quit",
+                            `pause:${state.sessionRound}`,
+                        );
                     clearTimer();
                     els.pauseOverlay.hidden = false;
                     els.pauseOverlay.classList.add("active");
