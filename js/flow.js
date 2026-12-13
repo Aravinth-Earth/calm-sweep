@@ -69,6 +69,11 @@
                 state.score += Math.round(state.timeLeft * 2);
                 updateHUD();
                 playTone(960, 0.07, "sine");
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:round_done",
+                        `${state.difficulty}:${state.sessionRound}:${state.hits}:${state.wrong}`,
+                    );
 
                 state.advanceId = setTimeout(() => {
                     state.sessionRound += 1;
@@ -87,6 +92,14 @@
                 els.pauseOverlay.classList.remove("active");
 
                 const remaining = state.targetsRemaining;
+                // Same condition the results screen uses to say "cleared" vs
+                // "time expired", so the counter and the UI never disagree.
+                const outcome = remaining === 0 ? "cleared" : "timeout";
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:session_end",
+                        `${state.difficulty}:${outcome}:${state.sessionRound}`,
+                    );
                 const accuracy =
                     state.hits + state.wrong === 0
                         ? 0

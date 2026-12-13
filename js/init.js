@@ -8,9 +8,28 @@
             els.statsToggleBtn.addEventListener("click", toggleStatsBar);
             els.pauseBtn.addEventListener("click", () => setPaused(!state.paused));
             els.resumeBtn.addEventListener("click", () => setPaused(false));
-            els.restartBtn.addEventListener("click", startSession);
-            els.playAgainBtn.addEventListener("click", startSession);
+            els.restartBtn.addEventListener("click", () => {
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:quit",
+                        `restart:${state.sessionRound}`,
+                    );
+                startSession();
+            });
+            els.playAgainBtn.addEventListener("click", () => {
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:play_again",
+                        `${state.difficulty}:${state.sessionRound}`,
+                    );
+                startSession();
+            });
             els.backBtn.addEventListener("click", () => {
+                if (!state.ended && typeof window.insights === "function")
+                    window.insights(
+                        "calm:quit",
+                        `home:${state.sessionRound}`,
+                    );
                 clearTimer();
                 clearAdvance();
                 state.running = false;
@@ -22,6 +41,11 @@
                 showScreen("home");
             });
             els.homeBtn.addEventListener("click", () => {
+                if (!state.ended && typeof window.insights === "function")
+                    window.insights(
+                        "calm:quit",
+                        `home:${state.sessionRound}`,
+                    );
                 clearTimer();
                 clearAdvance();
                 state.running = false;
