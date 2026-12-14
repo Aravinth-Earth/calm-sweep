@@ -23,7 +23,16 @@
                     gain.connect(ctx.destination);
                     osc.start(now);
                     osc.stop(now + duration + 0.01);
-                } catch (_) {}
+                } catch (_) {
+                    // Web Audio failures are swallowed here, so the global err
+                    // channel never sees a class for them. Report the app
+                    // cause once per page load (sound is optional and may be
+                    // retried on every tap, so do not flood the 60-event budget).
+                    if (!state._audioFailSent && typeof window.insights === "function") {
+                        state._audioFailSent = true;
+                        window.insights("calm:audio_failed", "playback");
+                    }
+                }
             }
 
             function toggleSound() {
@@ -33,4 +42,8 @@
                     String(state.soundOn),
                 );
                 els.soundBtn.textContent = state.soundOn ? "🔊" : "🔈";
+                // Behaviour switch: no data-e on this button, so clk never
+                // carries it. One event per flip, value is the resulting state.
+                if (typeof window.insights === "function")
+                    window.insights("calm:sound_toggle", state.soundOn ? "on" : "off");
             }

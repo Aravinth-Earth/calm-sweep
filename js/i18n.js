@@ -22,14 +22,21 @@
             }
 
             function savePrefs() {
-                localStorage.setItem(
-                    PREFS_KEY,
-                    JSON.stringify({
-                        difficulty: state.difficulty,
-                        mode: state.mode,
-                        language: state.language,
-                    }),
-                );
+                // Same unclassified DOMException risk as the stats write; keep
+                // the preference flip usable and name the failing write.
+                try {
+                    localStorage.setItem(
+                        PREFS_KEY,
+                        JSON.stringify({
+                            difficulty: state.difficulty,
+                            mode: state.mode,
+                            language: state.language,
+                        }),
+                    );
+                } catch (_) {
+                    if (typeof window.insights === "function")
+                        window.insights("calm:save_failed", "prefs");
+                }
             }
 
             function syncModeButtons() {
