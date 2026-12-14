@@ -60,7 +60,16 @@
                     ].slice(0, 25),
                 };
 
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+                // A failed write (quota, storage disabled) throws a DOMException;
+                // the global err channel only reports its class, not that it was
+                // this app's local stats write. Report the bounded cause and keep
+                // the session's results screen reachable.
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+                } catch (_) {
+                    if (typeof window.insights === "function")
+                        window.insights("calm:save_failed", "stats");
+                }
                 renderLifetimeStats();
             }
 
