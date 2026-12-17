@@ -67,6 +67,18 @@
                     recordCorrectGap();
                 } else {
                     state.wrong += 1;
+                    if (typeof window.insights === "function") {
+                        const { cols } = getBoardDimensions(state.sessionRound);
+                        const idx = state.items.indexOf(item);
+                        if (idx >= 0) {
+                            const row = Math.floor(idx / cols) + 1;
+                            const col = (idx % cols) + 1;
+                            window.insights(
+                                "calm:wrong_tap",
+                                `${cols}x${cols}:${row}:${col}`,
+                            );
+                        }
+                    }
                     state.score = Math.max(0, state.score - 3);
                     state.timeLeft = Math.max(0, state.timeLeft - 1);
                     state.startedAt -= 1000;
