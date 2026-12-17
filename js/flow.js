@@ -87,6 +87,10 @@
                         "calm:round_done",
                         `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}`,
                     );
+                    window.insights(
+                        "calm:level_complete",
+                        `${state.difficulty}:${insightField(state.sessionRound, 99)}`,
+                    );
                 }
 
                 state.advanceId = setTimeout(() => {
@@ -109,11 +113,17 @@
                 // Same condition the results screen uses to say "cleared" vs
                 // "time expired", so the counter and the UI never disagree.
                 const outcome = remaining === 0 ? "cleared" : "timeout";
-                if (typeof window.insights === "function")
+                if (typeof window.insights === "function") {
                     window.insights(
                         "calm:session_end",
                         `${state.difficulty}:${outcome}:${state.sessionRound}`,
                     );
+                    if (outcome === "timeout")
+                        window.insights(
+                            "calm:level_failed",
+                            `${state.difficulty}:${insightField(state.sessionRound, 99)}`,
+                        );
+                }
                 const accuracy =
                     state.hits + state.wrong === 0
                         ? 0
