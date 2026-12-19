@@ -4,8 +4,46 @@
                 return { color, shape };
             }
 
+            // Cap the grid at 7x7: that is the largest square that keeps
+            // every tile reachable and comfortably tappable on a phone.
+            const MAX_GRID_SIZE = 7;
+            const MIN_TILE_SIZE = 40;
+
+            // Pick the largest grid that still gives each tile ~40px in the
+            // space between the HUD and the controls. On tall phones and
+            // monitors this is the 7x7 cap; on a short landscape phone it
+            // shrinks so the whole grid stays visible and tappable.
+            function computeGridCap() {
+                const wrap = els.boardWrapper;
+                if (!wrap) return MAX_GRID_SIZE;
+                const cs = getComputedStyle(wrap);
+                const availW =
+                    wrap.clientWidth -
+                    parseFloat(cs.paddingLeft) -
+                    parseFloat(cs.paddingRight);
+                const availH =
+                    wrap.clientHeight -
+                    parseFloat(cs.paddingTop) -
+                    parseFloat(cs.paddingBottom);
+                const side = Math.min(availW, availH);
+                if (!(side > 0)) return MAX_GRID_SIZE;
+                const vmin = Math.min(window.innerWidth, window.innerHeight);
+                const gap = Math.min(6, Math.max(2, 0.008 * vmin));
+                const pad = Math.min(10, Math.max(2, 0.008 * vmin));
+                const room = side - 2 * pad - 2; // board padding + border
+                let cols = 3;
+                for (let next = 4; next <= MAX_GRID_SIZE; next++) {
+                    if ((room - (next - 1) * gap) / next < MIN_TILE_SIZE) {
+                        break;
+                    }
+                    cols = next;
+                }
+                return cols;
+            }
+
             function getBoardDimensions(level) {
-                const size = 3 + Math.floor((level - 1) / 5);
+                const cap = Math.min(MAX_GRID_SIZE, state.gridCap || MAX_GRID_SIZE);
+                const size = Math.min(cap, 3 + Math.floor((level - 1) / 5));
                 return { cols: size, rows: size, total: size * size };
             }
 

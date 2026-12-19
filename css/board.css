@@ -1,16 +1,23 @@
             .game-board {
+                --cols: 3;
                 display: grid;
-                gap: 2px;
-                padding: 8px;
+                grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+                grid-template-rows: repeat(var(--cols), minmax(0, 1fr));
+                gap: clamp(2px, 0.8vmin, 6px);
+                padding: clamp(2px, 0.8vmin, 10px);
                 background: rgba(255, 255, 255, 0.02);
-                border-radius: var(--radius-lg);
+                border-radius: clamp(10px, 2vmin, var(--radius-lg));
                 border: 1px solid rgba(255, 255, 255, 0.06);
-                width: 100%;
+                /* Always square, and never wider or taller than the space
+                   between the HUD and the in-game controls. */
+                width: min(100%, calc(var(--cols) * 104px));
+                width: min(100cqw, 100cqh, calc(var(--cols) * 104px));
                 max-width: 100%;
                 max-height: 100%;
                 aspect-ratio: 1 / 1;
                 position: relative;
                 align-self: center;
+                box-sizing: border-box;
             }
 
             .game-actions {

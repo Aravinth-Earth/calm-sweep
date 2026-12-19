@@ -17,10 +17,11 @@
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
                 els.pauseBtn.setAttribute("aria-pressed", "false");
+                showScreen("game");
+                state.gridCap = computeGridCap();
                 buildItems();
                 renderTarget();
                 renderBoard();
-                showScreen("game");
                 tick();
             }
 
@@ -212,4 +213,7 @@
                 next.hidden = false;
                 next.classList.add("active");
                 els.soundBtn.hidden = screen === "game" || screen === "results";
+                document
+                    .querySelector(".shell")
+                    ?.classList.toggle("in-game", screen === "game");
             }
