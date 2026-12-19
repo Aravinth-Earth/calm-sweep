@@ -8,6 +8,18 @@
 
             function setPaused(paused) {
                 if (!state.running || state.ended) return;
+                if (paused && !state.paused) {
+                    state._pausedAt = performance.now();
+                } else if (!paused && state.paused && state._pausedAt) {
+                    const pausedFor = Math.max(
+                        0,
+                        performance.now() - state._pausedAt,
+                    );
+                    state._pausedMs = (state._pausedMs || 0) + pausedFor;
+                    state._roundPausedMs =
+                        (state._roundPausedMs || 0) + pausedFor;
+                    state._pausedAt = 0;
+                }
                 state.paused = paused;
                 const t = getLang();
                 els.pauseBtn.setAttribute("aria-pressed", String(paused));

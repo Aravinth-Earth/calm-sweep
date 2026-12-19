@@ -206,8 +206,12 @@
                         <div>
                             <div class="eyebrow" data-i18n="localStats">Local stats</div>
                             <h2 id="statsTitle" data-i18n="progress">Your device-only progress</h2>
+                            <p class="subtle" id="statsNote" data-i18n="statsNote">Kept on this device only.</p>
                         </div>
+                        <div class="stats-records" id="statsRecords"></div>
+                        <h3 class="section-title" id="statsTotalsTitle" data-i18n="totalsTitle">All-time totals</h3>
                         <div class="stats-grid" id="lifetimeStats"></div>
+                        <div class="stats-history" id="statsHistory"></div>
                         <div class="actions">
                             <button id="statsBackBtn" class="btn btn-primary" type="button">
                                 <span class="btn-label" data-i18n="backHome">Back to home</span>
@@ -281,13 +285,29 @@
                             <span><b>L</b> <span id="remainingValue">0</span></span>
                         </div>
 
-                        <div id="pauseOverlay" class="pause-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+                        <div class="pause-overlay" id="pauseOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
                             <div class="pause-card">
                                 <h3 id="pauseTitle" data-i18n="paused">Paused</h3>
                                 <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
                                 <button id="resumeBtn" class="btn btn-primary" type="button">
                                     <span class="btn-label" data-i18n="resume">Resume</span>
                                 </button>
+                            </div>
+                        </div>
+
+                        <div id="levelBreak" class="pause-overlay level-break" hidden role="dialog" aria-modal="true" aria-labelledby="levelBreakTitle" aria-describedby="levelBreakSummary levelBreakCarry">
+                            <div class="pause-card break-card">
+                                <h3 id="levelBreakTitle" class="break-title">Level 1 cleared</h3>
+                                <p id="levelBreakSummary" class="break-line">
+                                    <span id="levelBreakTargets">4/4 targets</span>
+                                    <span class="break-sep" aria-hidden="true">·</span>
+                                    <span id="levelBreakPace">2.0s per target</span>
+                                </p>
+                                <p id="levelBreakCarry" class="break-carry">+2.0s added to the next level</p>
+                                <div class="break-actions">
+                                    <button id="nextLevelBtn" class="btn btn-primary" type="button">Next</button>
+                                    <button id="endSessionBtn" class="btn btn-compact" type="button">End</button>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -299,10 +319,10 @@
                         aria-labelledby="resultsTitle"
                     >
                         <div>
-                            <div class="eyebrow" data-i18n="roundComplete">Round complete</div>
+                            <div class="eyebrow" data-i18n="sessionSummary">Session summary</div>
                             <h2 id="resultsTitle" data-i18n="summary">Your calm sweep summary</h2>
                             <p class="subtle" data-i18n="summaryBody">
-                                A gentle snapshot of this round, saved only on this
+                                A snapshot of this session, saved only on this
                                 device.
                             </p>
                         </div>
@@ -342,6 +362,7 @@
         <script src="js/ui.js"></script>
         <script src="js/game-core.js"></script>
         <script src="js/game-play.js"></script>
+        <script src="js/screens.js"></script>
         <script src="js/flow.js"></script>
         <script src="js/stats.js"></script>
         <script src="js/i18n.js"></script>

@@ -24,41 +24,156 @@
                 };
             }
 
+            function minDefined(current, value) {
+                if (!hasNumber(value)) return current;
+                const v = Number(value);
+                if (!hasNumber(current)) return v;
+                return Math.min(Number(current), v);
+            }
+
+            function maxDefined(current, value) {
+                if (!hasNumber(value)) return current;
+                const v = Number(value);
+                if (!hasNumber(current)) return v;
+                return Math.max(Number(current), v);
+            }
+
             function saveStats(session) {
                 const stats = loadStats();
-                const plays = stats.plays + 1;
+                const plays = (Number(stats.plays) || 0) + 1;
+                const hits = Math.max(0, Number(session.hits) || 0);
+                const wrong = Math.max(0, Number(session.wrong) || 0);
                 const accuracy =
-                    session.hits + session.wrong === 0
-                        ? 0
-                        : session.hits / (session.hits + session.wrong);
+                    hits + wrong === 0 ? 0 : hits / (hits + wrong);
                 const avgAccuracy =
-                    (stats.avgAccuracy * stats.plays + accuracy) / plays;
+                    ((Number(stats.avgAccuracy) || 0) *
+                        (Number(stats.plays) || 0) +
+                        accuracy) /
+                    plays;
+                const playedAt = new Date().toISOString();
+
+                const row = {
+                    playedAt,
+                    score: session.score,
+                    accuracy,
+                    roundsCleared: session.roundsCleared,
+                    roundReached: session.roundReached,
+                    difficulty: state.difficulty,
+                    grid: state.grid,
+                };
+                // Additive, local-only session detail. Older rows simply do
+                // not have these fields and are rendered without guesses.
+                if (session.mode === "shape" || session.mode === "color") {
+                    row.mode = session.mode;
+                }
+                if (
+                    session.outcome === "cleared" ||
+                    session.outcome === "timeout" ||
+                    session.outcome === "ended"
+                ) {
+                    row.outcome = session.outcome;
+                }
+                row.hits = hits;
+                row.wrong = wrong;
+                [
+                    "elapsedSeconds",
+                    "timeSavedSeconds",
+                    "avgPaceSeconds",
+                    "bestLevelPaceSeconds",
+                ].forEach((key) => {
+                    if (hasNumber(session[key])) {
+                        row[key] = Number(session[key]);
+                    }
+                });
+                row.maxRoundWrong = Math.max(
+                    0,
+                    Math.round(Number(session.maxRoundWrong) || 0),
+                );
+                row.bestFlowStreak = Math.max(
+                    0,
+                    Math.round(Number(session.bestFlowStreak) || 0),
+                );
+
+                const elapsed = Math.max(
+                    0,
+                    Math.round(Number(session.elapsedSeconds) || 0),
+                );
+                const timeSaved = Math.max(
+                    0,
+                    Number(session.timeSavedSeconds) || 0,
+                );
 
                 const next = {
                     plays,
-                    bestScore: Math.max(stats.bestScore, session.score),
+                    bestScore: Math.max(
+                        Number(stats.bestScore) || 0,
+                        Number(session.score) || 0,
+                    ),
                     avgAccuracy,
-                    totalHits: stats.totalHits + session.hits,
-                    bestAccuracy: Math.max(stats.bestAccuracy, accuracy),
+                    totalHits: (Number(stats.totalHits) || 0) + hits,
+                    bestAccuracy: Math.max(
+                        Number(stats.bestAccuracy) || 0,
+                        accuracy,
+                    ),
                     bestRounds: Math.max(
-                        stats.bestRounds,
-                        session.roundsCleared,
+                        Number(stats.bestRounds) || 0,
+                        Number(session.roundsCleared) || 0,
                     ),
                     totalRoundsCleared:
-                        stats.totalRoundsCleared + session.roundsCleared,
-                    lastPlayed: new Date().toISOString(),
-                    sessions: [
-                        {
-                            playedAt: new Date().toISOString(),
-                            score: session.score,
-                            accuracy,
-                            roundsCleared: session.roundsCleared,
-                            roundReached: session.roundReached,
-                            difficulty: state.difficulty,
-                            grid: state.grid,
-                        },
-                        ...stats.sessions,
-                    ].slice(0, 25),
+                        (Number(stats.totalRoundsCleared) || 0) +
+                        (Number(session.roundsCleared) || 0),
+                    lastPlayed: playedAt,
+                    sessions: [row, ...(stats.sessions || [])].slice(0, 25),
+
+                    // Cumulative penalty / time / pace totals. They only
+                    // include sessions saved with these fields.
+                    totalWrongTaps: (Number(stats.totalWrongTaps) || 0) + wrong,
+                    totalTimeSavedSeconds: Number(
+                        ((Number(stats.totalTimeSavedSeconds) || 0) + timeSaved).toFixed(1),
+                    ),
+                    totalPlaySeconds:
+                        (Number(stats.totalPlaySeconds) || 0) + elapsed,
+                    timedHits: (Number(stats.timedHits) || 0) + hits,
+
+                    // Worst wrong-tap / time-lost records
+                    maxWrongTapsSession: Math.max(
+                        Number(stats.maxWrongTapsSession) || 0,
+                        wrong,
+                    ),
+                    maxWrongTapsLevel: Math.max(
+                        Number(stats.maxWrongTapsLevel) || 0,
+                        row.maxRoundWrong,
+                    ),
+
+                    // Other records
+                    longestSessionSeconds: Math.max(
+                        Number(stats.longestSessionSeconds) || 0,
+                        elapsed,
+                    ),
+                    bestStreak: Math.max(
+                        Number(stats.bestStreak) || 0,
+                        row.bestFlowStreak,
+                    ),
+                    bestPaceSeconds: minDefined(
+                        stats.bestPaceSeconds,
+                        session.bestLevelPaceSeconds,
+                    ),
+                    lowestSessionPaceSeconds: minDefined(
+                        stats.lowestSessionPaceSeconds,
+                        session.avgPaceSeconds,
+                    ),
+                    lowestTimeLostSeconds: minDefined(
+                        stats.lowestTimeLostSeconds,
+                        session.timeLostSeconds,
+                    ),
+                    lowestAccuracy:
+                        hits + wrong > 0
+                            ? minDefined(stats.lowestAccuracy, accuracy)
+                            : stats.lowestAccuracy,
+                    highestSessionPaceSeconds: maxDefined(
+                        stats.highestSessionPaceSeconds,
+                        session.avgPaceSeconds,
+                    ),
                 };
 
                 // A failed write (quota, storage disabled) throws a DOMException;
@@ -79,56 +194,323 @@
                 renderLifetimeStats();
             }
 
+            function historyDayKey(date) {
+                if (!date || Number.isNaN(date.getTime())) return "unknown";
+                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+            }
+
+            function recordItem(label, value) {
+                return `<div class="record-item">
+            <div class="stat-label">${label}</div>
+            <div class="record-value">${value}</div>
+          </div>`;
+            }
+
+            function renderRecords(stats, t) {
+                if (!els.statsRecords) return;
+                const bestRounds = Number(stats.bestRounds) || 0;
+                const wrong = (v) =>
+                    hasNumber(v)
+                        ? `${fmtNumber(v)} · ${fmtNumber(v)}s`
+                        : "—";
+                const items = [
+                    recordItem(
+                        t.recordsBestRun,
+                        `${fmtNumber(bestRounds)} ${t.levelsUnit}`,
+                    ),
+                    recordItem(
+                        t.recordsLongest,
+                        hasNumber(stats.longestSessionSeconds)
+                            ? fmtDuration(Number(stats.longestSessionSeconds))
+                            : "—",
+                    ),
+                    recordItem(
+                        t.recordsBestPace,
+                        hasNumber(stats.bestPaceSeconds)
+                            ? `${fmtPace(stats.bestPaceSeconds)}${t.paceUnit}`
+                            : "—",
+                    ),
+                    recordItem(
+                        t.recordsBestStreak,
+                        hasNumber(stats.bestStreak)
+                            ? `×${Math.max(0, Math.round(Number(stats.bestStreak)))}`
+                            : "—",
+                    ),
+                    recordItem(
+                        t.recordsBestAccuracy,
+                        hasNumber(stats.bestAccuracy)
+                            ? fmtPct2(stats.bestAccuracy)
+                            : "—",
+                    ),
+                    recordItem(
+                        t.recordsMostWrongSession,
+                        wrong(stats.maxWrongTapsSession),
+                    ),
+                    recordItem(
+                        t.recordsMostWrongLevel,
+                        wrong(stats.maxWrongTapsLevel),
+                    ),
+                ];
+                els.statsRecords.innerHTML = `
+        <section class="records-card" aria-label="${t.recordsTitle}">
+          <h3 class="records-title">${t.recordsTitle}</h3>
+          <div class="records-grid">${items.join("")}</div>
+        </section>`;
+                els.statsRecords.hidden = false;
+            }
+
+            function renderSessionRow(session, t) {
+                const date = new Date(session.playedAt);
+                const valid = !Number.isNaN(date.getTime());
+                const cleared = hasNumber(session.roundsCleared)
+                    ? Math.max(0, Number(session.roundsCleared))
+                    : null;
+                const reached = hasNumber(session.roundReached)
+                    ? Math.max(1, Number(session.roundReached))
+                    : null;
+                const hits = hasNumber(session.hits)
+                    ? Math.max(0, Number(session.hits))
+                    : null;
+                const wrong = hasNumber(session.wrong)
+                    ? Math.max(0, Number(session.wrong))
+                    : null;
+                const taps =
+                    hits !== null && wrong !== null ? hits + wrong : null;
+                const difficulty = sessionDifficultyLabel(session, t);
+                const mode = sessionModeLabel(session, t);
+
+                const title =
+                    cleared !== null && cleared > 0
+                        ? tpl(t.levelsCountShort, { n: cleared, n_s: cleared })
+                        : t.noLevelsCleared;
+
+                const tags = [];
+                if (difficulty) {
+                    tags.push(`<span class="session-tag">${difficulty}</span>`);
+                }
+                if (mode) {
+                    tags.push(`<span class="session-tag">${mode}</span>`);
+                }
+                if (hasNumber(session.grid)) {
+                    tags.push(
+                        `<span class="session-tag session-tag--plain">${Number(session.grid)}×${Number(session.grid)}</span>`,
+                    );
+                }
+                if (hasNumber(session.elapsedSeconds)) {
+                    tags.push(
+                        `<span class="session-tag session-tag--plain">${fmtDuration(Number(session.elapsedSeconds))}</span>`,
+                    );
+                }
+
+                const metrics = [];
+                const showAccuracy =
+                    hasNumber(session.accuracy) &&
+                    (taps === null ? true : taps > 0);
+                if (showAccuracy) {
+                    metrics.push(
+                        tpl(t.pctMatched, {
+                            pct: (Number(session.accuracy) * 100).toFixed(2),
+                        }),
+                    );
+                }
+                if (hasNumber(session.avgPaceSeconds)) {
+                    metrics.push(
+                        tpl(t.rowPace, {
+                            s: fmtPace(session.avgPaceSeconds),
+                        }),
+                    );
+                }
+                if (wrong !== null && wrong > 0) {
+                    metrics.push(
+                        tpl(t.rowLost, {
+                            s: fmtNumber(wrong),
+                            n: wrong,
+                            n_s: wrong,
+                        }),
+                    );
+                }
+
+                const timeText = valid ? formatClockTime(date) : "";
+                return `<li class="session-row">
+            <div class="session-top">
+              <span class="session-title">${title}</span>
+              ${timeText ? `<time class="session-time" datetime="${date.toISOString()}">${timeText}</time>` : ""}
+            </div>
+            ${tags.length ? `<div class="session-tags">${tags.join("")}</div>` : ""}
+            ${metrics.length ? `<p class="session-metrics">${metrics.join(" · ")}</p>` : ""}
+          </li>`;
+            }
+
+            function renderStatsHistoryHtml(sessions, t) {
+                const groups = [];
+                const byKey = new Map();
+                for (const session of sessions) {
+                    const date = new Date(session.playedAt);
+                    const key = historyDayKey(date);
+                    let group = byKey.get(key);
+                    if (!group) {
+                        group = { key, date, items: [] };
+                        byKey.set(key, group);
+                        groups.push(group);
+                    }
+                    group.items.push(session);
+                }
+
+                let html = `<div class="history-head">
+          <h3 class="history-title">${t.sessionHistory}</h3>
+          <span class="history-count">${tpl(t.historyLatest, { n: sessions.length })}</span>
+        </div>`;
+                if (sessions.length >= 25) {
+                    html += `<p class="history-note">${t.historyCap}</p>`;
+                }
+                html += groups
+                    .map((group) => {
+                        const valid = !Number.isNaN(group.date.getTime());
+                        const dayLabel = valid
+                            ? formatDayLabel(group.date, t)
+                            : t.unknownDate;
+                        const levels = group.items.reduce(
+                            (sum, s) =>
+                                sum +
+                                (hasNumber(s.roundsCleared)
+                                    ? Math.max(0, Number(s.roundsCleared))
+                                    : 0),
+                            0,
+                        );
+                        const rows = group.items
+                            .map((session) => renderSessionRow(session, t))
+                            .join("");
+                        return `<section class="day-group" aria-label="${dayLabel}">
+            <div class="day-head">
+              <h4 class="day-title">${dayLabel}</h4>
+              <span class="day-summary">${tpl(t.daySummary, {
+                  n: group.items.length,
+                  n_s: group.items.length,
+                  levels,
+                  levels_s: levels,
+              })}</span>
+            </div>
+            <ul class="session-list">${rows}</ul>
+          </section>`;
+                    })
+                    .join("");
+                return html;
+            }
+
             function renderLifetimeStats() {
                 const stats = loadStats();
                 const t = getLang();
-                const cards = [
-                    [t.totalSessions ?? "Total sessions", stats.plays],
-                    [t.bestScore ?? "Best score", stats.bestScore],
-                    [t.avgAccuracy ?? "Avg accuracy", `${Math.round(stats.avgAccuracy * 100)}%`],
-                    [t.totalHits ?? "Total hits", stats.totalHits],
-                    [t.bestRounds ?? "Best rounds", stats.bestRounds],
-                    [t.roundsCleared ?? "Rounds cleared", stats.totalRoundsCleared],
-                    [t.bestAccuracy ?? "Best accuracy", `${Math.round(stats.bestAccuracy * 100)}%`],
-                    [
-                        t.lastPlayed ?? "Last played",
-                        stats.lastPlayed
-                            ? new Date(stats.lastPlayed).toLocaleDateString()
-                            : "—",
-                    ],
-                ];
+                const sessions = Array.isArray(stats.sessions)
+                    ? stats.sessions
+                    : [];
+                const empty = !(Number(stats.plays) > 0);
+                if (els.statsNote) els.statsNote.hidden = empty;
+                if (els.statsTotalsTitle) els.statsTotalsTitle.hidden = empty;
 
-                const sessionRows = stats.sessions
-                    .map((session, index) => {
-                        const modeLabel =
-                            session.mode === "shape"
-                                ? (t.shapeMode ?? "Shape only")
-                                : (t.colorMode ?? "Color+Shape");
-                        const difficultyLabel =
-                            t[session.difficulty] ?? session.difficulty;
-                        const gridLabel = session.grid
-                            ? `${session.grid}×${session.grid} · `
-                            : "";
-                        return `
-        <div class="stat">
-          <div class="stat-label">${t.session ?? "Session"} ${stats.sessions.length - index}</div>
-          <div class="stat-value">${session.score} <span class="muted" style="font-size:0.78rem;font-weight:600;">${Math.round(session.accuracy * 100)}%</span></div>
-           <div class="muted" style="font-size:0.78rem; margin-top:6px;">${gridLabel}${difficultyLabel} · ${modeLabel} · ${session.roundsCleared} ${t.rounds ?? "rounds"} · ${new Date(session.playedAt).toLocaleDateString()}</div>
-        </div>
-      `;
-                    })
-                    .join("");
+                if (els.statsRecords) {
+                    if (empty) {
+                        els.statsRecords.innerHTML = "";
+                        els.statsRecords.hidden = true;
+                    } else {
+                        renderRecords(stats, t);
+                    }
+                }
 
-                els.lifetimeStats.innerHTML =
-                    cards
-                        .map(
-                            ([label, value]) => `
+                if (els.lifetimeStats) {
+                    if (empty) {
+                        els.lifetimeStats.innerHTML = "";
+                        els.lifetimeStats.hidden = true;
+                    } else {
+                        els.lifetimeStats.hidden = false;
+                        const timedHits = Number(stats.timedHits) || 0;
+                        const avgPace =
+                            timedHits > 0 &&
+                            hasNumber(stats.totalPlaySeconds)
+                                ? Number(stats.totalPlaySeconds) / timedHits
+                                : null;
+                        const cards = [
+                            [t.statsSessions, fmtNumber(stats.plays), ""],
+                            [
+                                t.levelsClearedTotal,
+                                fmtNumber(stats.totalRoundsCleared),
+                                "",
+                            ],
+                            [
+                                t.totalTimePlayed,
+                                hasNumber(stats.totalPlaySeconds)
+                                    ? fmtDuration(Number(stats.totalPlaySeconds))
+                                    : "—",
+                                "",
+                            ],
+                            [
+                                t.totalTimeSaved,
+                                hasNumber(stats.totalTimeSavedSeconds)
+                                    ? fmtDuration(
+                                          Number(stats.totalTimeSavedSeconds),
+                                      )
+                                    : "—",
+                                "",
+                            ],
+                            [
+                                t.totalWrongTaps,
+                                hasNumber(stats.totalWrongTaps)
+                                    ? fmtNumber(stats.totalWrongTaps)
+                                    : "—",
+                                hasNumber(stats.totalWrongTaps)
+                                    ? tpl(t.totalWrongSub, {
+                                          s: fmtNumber(stats.totalWrongTaps),
+                                      })
+                                    : "",
+                            ],
+                            [
+                                t.avgAccuracy,
+                                fmtPct2(stats.avgAccuracy || 0),
+                                "",
+                            ],
+                            [
+                                t.avgPace,
+                                avgPace !== null
+                                    ? `${fmtPace(avgPace)}${t.paceUnit}`
+                                    : "—",
+                                "",
+                            ],
+                            [
+                                t.lastPlayed,
+                                stats.lastPlayed
+                                    ? formatDateShort(stats.lastPlayed)
+                                    : "—",
+                                "",
+                            ],
+                        ];
+                        els.lifetimeStats.innerHTML = cards
+                            .map(
+                                ([label, value, sub]) => `
         <div class="stat">
           <div class="stat-label">${label}</div>
-          <div class="stat-value">${value}</div>
+          <div class="stat-value${String(value).length > 8 ? " stat-value--text" : ""}">${value}</div>
+          ${sub ? `<div class="stat-sub">${sub}</div>` : ""}
         </div>
       `,
-                        )
-                        .join("") +
-                    sessionRows;
+                            )
+                            .join("");
+                    }
+                }
+
+                if (els.statsHistory) {
+                    els.statsHistory.hidden = false;
+                    if (empty) {
+                        els.statsHistory.innerHTML = `
+        <div class="stats-empty">
+          <p class="stats-empty-title">${t.statsEmptyTitle}</p>
+          <p class="subtle">${t.statsEmptyBody}</p>
+        </div>`;
+                    } else if (!sessions.length) {
+                        els.statsHistory.innerHTML = `<p class="subtle">${t.statsNoRows}</p>`;
+                    } else {
+                        els.statsHistory.innerHTML = renderStatsHistoryHtml(
+                            sessions,
+                            t,
+                        );
+                    }
+                }
             }

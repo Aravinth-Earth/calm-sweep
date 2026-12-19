@@ -60,13 +60,19 @@
                 .game-note {
                     font-size: 0.76rem;
                 }
+                .game-note {
+                    font-size: 0.76rem;
+                }
                 .results-grid,
                 .stats-grid {
-                    grid-template-columns: 1fr;
+                    gap: 8px;
                 }
                 .results-grid .stat,
                 .stats-grid .stat {
                     padding: 10px 12px;
+                }
+                .stat-value {
+                    font-size: 1.05rem;
                 }
                 .results-screen .subtle {
                     font-size: 0.9rem;
@@ -120,8 +126,21 @@
                 .ring span { font-size: 1rem; }
                 .ring[data-digits="3"] span { font-size: 0.78rem; }
                 .game-note { font-size: 0.72rem; line-height: 1.25; }
+                .pause-card.break-card { max-width: 268px; padding: 16px 14px 14px; }
+                .break-card .break-title { font-size: 1.16rem; }
+                .break-card .break-line { font-size: 0.84rem; }
+                .break-card .break-carry { font-size: 0.74rem; padding: 4px 10px; }
                 .action-label { font-size: 0.62rem; }
                 .action-btn { padding: 4px 2px; }
+                .stat-label { font-size: 0.64rem; letter-spacing: 0.08em; }
+                .stat-value { font-size: 1rem; }
+                .stat-sub { font-size: 0.68rem; }
+                .session-tag { font-size: 0.64rem; padding: 2px 7px; }
+                .day-group { padding: 9px 11px 3px; }
+                .records-card { padding: 12px; }
+                .records-grid { gap: 8px 10px; }
+                .record-value { font-size: 0.94rem; }
+                .record-tag { font-size: 0.58rem; padding: 2px 6px; }
             }
 
             /* Short portrait phones (320x568): collapse the in-game masthead

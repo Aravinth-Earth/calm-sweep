@@ -1,4 +1,102 @@
+            function closeLevelBreak() {
+                state.awaitingNext = false;
+                if (els.levelBreak) {
+                    els.levelBreak.hidden = true;
+                    els.levelBreak.classList.remove("active");
+                }
+                if (els.boardWrapper) els.boardWrapper.inert = false;
+                if (els.gameActions) els.gameActions.inert = false;
+                if (els.pauseBtn) els.pauseBtn.disabled = false;
+                if (els.restartBtn) els.restartBtn.disabled = false;
+                if (els.backBtn) els.backBtn.disabled = false;
+                if (els.statsToggleBtn) els.statsToggleBtn.disabled = false;
+            }
+
+            function renderLevelBreak() {
+                const t = getLang();
+                const level = state.sessionRound;
+                const targets = Number(state.targetCount) || 0;
+                const pace = state._lastLevelPace;
+                if (els.levelBreakTitle) {
+                    els.levelBreakTitle.textContent = tpl(t.levelCleared, {
+                        level,
+                    });
+                }
+                if (els.levelBreakTargets) {
+                    els.levelBreakTargets.textContent = tpl(t.breakTargets, {
+                        n: targets,
+                        total: targets,
+                    });
+                }
+                if (els.levelBreakPace) {
+                    els.levelBreakPace.textContent = tpl(t.breakPace, {
+                        s:
+                            pace !== null &&
+                            pace !== undefined &&
+                            Number.isFinite(Number(pace))
+                                ? Number(pace).toFixed(1)
+                                : "—",
+                    });
+                }
+                if (els.levelBreakCarry) {
+                    const carry = Number(state._lastCarry) || 0;
+                    els.levelBreakCarry.textContent =
+                        carry > 0
+                            ? tpl(t.breakCarry, { s: fmtSeconds1(carry) })
+                            : t.breakNoCarry;
+                }
+                if (els.nextLevelBtn) {
+                    els.nextLevelBtn.textContent = t.nextBtn;
+                    els.nextLevelBtn.setAttribute(
+                        "aria-label",
+                        tpl(t.breakNextAria, { level: level + 1 }),
+                    );
+                }
+                if (els.endSessionBtn) {
+                    els.endSessionBtn.textContent = t.endBtn;
+                    els.endSessionBtn.setAttribute("aria-label", t.breakEndAria);
+                }
+            }
+
+            function openLevelBreak() {
+                state.awaitingNext = true;
+                renderLevelBreak();
+                els.statsBar.hidden = true;
+                els.statsToggleBtn?.setAttribute("aria-expanded", "false");
+                if (els.boardWrapper) els.boardWrapper.inert = true;
+                if (els.gameActions) els.gameActions.inert = true;
+                if (els.pauseBtn) els.pauseBtn.disabled = true;
+                if (els.restartBtn) els.restartBtn.disabled = true;
+                if (els.backBtn) els.backBtn.disabled = true;
+                if (els.statsToggleBtn) els.statsToggleBtn.disabled = true;
+                if (els.levelBreak) {
+                    els.levelBreak.hidden = false;
+                    els.levelBreak.classList.add("active");
+                }
+                // Focus after the tap event finishes so the inert board cannot
+                // steal it back.
+                setTimeout(() => {
+                    if (state.awaitingNext) {
+                        els.nextLevelBtn?.focus({ preventScroll: true });
+                    }
+                }, 0);
+            }
+
+            function nextLevel() {
+                if (!state.awaitingNext) return;
+                closeLevelBreak();
+                state.sessionRound += 1;
+                beginRound();
+            }
+
+            function endSessionFromBreak() {
+                if (!state.awaitingNext) return;
+                closeLevelBreak();
+                finishSession("ended");
+            }
+
             function beginRound() {
+                closeLevelBreak();
                 clearTimer();
                 clearAdvance();
                 state.running = true;
@@ -6,6 +104,8 @@
                 state.paused = false;
                 state.roundWrong = 0;
                 state._roundCleared = false;
+                state._roundPausedMs = 0;
+                state._lastLevelPace = null;
                 els.boardWrapper?.classList.remove("round-clear");
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 els.statsBar.hidden = true;
@@ -106,16 +206,46 @@
                     state.levelConfig ||
                     levelConfig(state.sessionRound, state.grid, state.difficulty);
                 const now = performance.now();
-                const seconds = Math.max(
-                    0,
-                    Math.floor((now - (state._roundStartedAt || now)) / 1000),
-                );
+                const elapsedMs = Math.max(0, now - (state._roundStartedAt || now));
+                // Insights keep their original whole-second round timing.
+                const seconds = Math.max(0, Math.floor(elapsedMs / 1000));
                 const leftSec = Math.max(0, Math.floor(state.timeLeft));
                 const roundWrong = state.roundWrong;
-                state.bonusSeconds = Math.min(
-                    leftSec,
-                    Math.max(0, config.bonusCap || 0),
+                // Net active play time for pace: wall time in the round minus
+                // paused time (wrong-tap clock penalties are not play time).
+                const activeMs = Math.max(
+                    0,
+                    elapsedMs - (state._roundPausedMs || 0),
                 );
+                state._playMs = (state._playMs || 0) + activeMs;
+                const levelPace =
+                    state.targetCount > 0 ? activeMs / 1000 / state.targetCount : null;
+                state._lastLevelPace = levelPace;
+                if (levelPace !== null) {
+                    state._bestLevelPace =
+                        state._bestLevelPace === null ||
+                        state._bestLevelPace === undefined
+                            ? levelPace
+                            : Math.min(state._bestLevelPace, levelPace);
+                }
+                // Time saved carries in tenths of a second, capped by both
+                // this level's and the next level's bonus cap, so the value
+                // shown on the break card is exactly what the next level
+                // receives.
+                const nextConfig = levelConfig(
+                    state.sessionRound + 1,
+                    state.grid,
+                    state.difficulty,
+                );
+                const leftTenths = Math.max(0, Math.floor(state.timeLeft * 10) / 10);
+                state.bonusSeconds = Math.min(
+                    leftTenths,
+                    Math.max(0, config.bonusCap || 0),
+                    Math.max(0, nextConfig.bonusCap || 0),
+                );
+                state._lastCarry = state.bonusSeconds;
+                state._timeSaved =
+                    (state._timeSaved || 0) + state.bonusSeconds;
                 state.roundsCleared += 1;
                 state.score += Math.round(state.timeLeft * 2);
                 if (roundWrong === 0) state.flowStreak += 1;
@@ -138,7 +268,7 @@
                         mid: 0,
                         slow: 0,
                     };
-                    const cols = getBoardDimensions(state.sessionRound).cols;
+                    const cols = getBoardDimensions().cols;
                     window.insights(
                         "calm:round_done",
                         `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}`,
@@ -153,35 +283,38 @@
                     );
                 }
 
-                state.advanceId = setTimeout(() => {
-                    state.sessionRound += 1;
-                    beginRound();
-                }, 850);
+                // A natural break: no auto-advance. The player decides when
+                // the next level starts (or ends the session).
+                openLevelBreak();
             }
 
-            function finishSession() {
+            function finishSession(reason) {
+                const endedByUser = reason === "ended";
                 state.running = false;
                 state.ended = true;
                 state.paused = false;
                 state.bonusSeconds = 0;
                 clearTimer();
                 clearAdvance();
+                closeLevelBreak();
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
                 state._roundCleared = false;
                 els.boardWrapper?.classList.remove("round-clear");
 
                 const remaining = state.targetsRemaining;
-                // Same condition the results screen uses to say "cleared" vs
-                // "time expired", so the counter and the UI never disagree.
-                const outcome = remaining === 0 ? "cleared" : "timeout";
+                const outcome = endedByUser
+                    ? "ended"
+                    : remaining === 0
+                      ? "cleared"
+                      : "timeout";
                 if (typeof window.insights === "function") {
                     window.insights(
                         "calm:session_end",
                         `${state.difficulty}:${outcome}:${state.sessionRound}`,
                     );
                     if (outcome === "timeout") {
-                        const cols = getBoardDimensions(state.sessionRound).cols;
+                        const cols = getBoardDimensions().cols;
                         const elapsedSec = Math.max(
                             0,
                             Math.floor(
@@ -201,11 +334,28 @@
                         );
                     }
                 }
-                reportGameEnd("timeout");
+                // Close out the live round's active play time.
+                if (!endedByUser) {
+                    const nowMs = performance.now();
+                    const activeMs = Math.max(
+                        0,
+                        nowMs -
+                            (state._roundStartedAt || nowMs) -
+                            (state._roundPausedMs || 0),
+                    );
+                    state._playMs = (state._playMs || 0) + activeMs;
+                }
+                reportGameEnd(endedByUser ? "ended" : "timeout");
                 const accuracy =
                     state.hits + state.wrong === 0
                         ? 0
                         : state.hits / (state.hits + state.wrong);
+                const playSeconds = Math.max(0, (state._playMs || 0) / 1000);
+                const elapsedSeconds = Math.round(playSeconds);
+                const avgPaceSeconds =
+                    state.hits > 0 && playSeconds > 0
+                        ? Number((playSeconds / state.hits).toFixed(3))
+                        : null;
                 const session = {
                     score: state.score,
                     hits: state.hits,
@@ -216,7 +366,27 @@
                     roundReached: state.sessionRound,
                     bestFlowStreak: state.bestFlowStreak,
                     mode: state.mode,
+                    difficulty: state.difficulty,
+                    outcome,
+                    grid: state.grid,
+                    gridCols: getBoardDimensions().cols,
+                    elapsedSeconds,
+                    timeLostSeconds: state.wrong,
+                    timeSavedSeconds: Number(
+                        (state._timeSaved || 0).toFixed(1),
+                    ),
+                    avgPaceSeconds,
+                    bestLevelPaceSeconds:
+                        state._bestLevelPace !== null &&
+                        state._bestLevelPace !== undefined
+                            ? Number(state._bestLevelPace.toFixed(3))
+                            : null,
+                    maxRoundWrong: state._maxRoundWrong || 0,
+                    sessionStartedAt: new Date(
+                        state.sessionStartedAt || Date.now(),
+                    ).toISOString(),
                 };
+                session.records = computeRecordFlags(session, loadStats());
                 state.lastSession = session;
 
                 saveStats(session);
@@ -224,77 +394,171 @@
                 showScreen("results");
             }
 
-            function renderResults(session) {
-                const compact =
-                    window.innerWidth <= 390 || window.innerHeight <= 700;
-                const t = getLang();
-                const cards = compact
-                    ? [
-                          [t.finalScore ?? "Final score", session.score],
-                          [t.accuracy ?? "Accuracy", `${Math.round(session.accuracy * 100)}%`],
-                          [
-                              t.finish ?? "Finish",
-                              session.remaining === 0
-                                  ? t.completed
-                                  : t.timeExpired,
-                          ],
-                      ]
-                    : [
-                          [t.finalScore ?? "Final score", session.score],
-                          [t.accuracy ?? "Accuracy", `${Math.round(session.accuracy * 100)}%`],
-                          [t.roundsCleared ?? "Rounds cleared", session.roundsCleared],
-                          [t.roundReached ?? "Round reached", session.roundReached],
-                          [t.correctTaps ?? "Correct taps", session.hits],
-                          [t.wrongTaps ?? "Wrong taps", session.wrong],
-                          [t.targetsLeft ?? "Targets left", session.remaining],
-                          [
-                              t.finish ?? "Finish",
-                              session.remaining === 0
-                                  ? t.roundCompletedCleanly ?? "Round completed cleanly"
-                                  : t.timeExpired,
-                          ],
-                      ];
+            function recordTagHtml(text, tone) {
+                if (!text) return "";
+                return `<div class="record-tag record-tag--${tone}">${text}</div>`;
+            }
 
-                els.resultsGrid.innerHTML = cards
-                    .map(
-                        ([label, value]) => `
-        <div class="stat">
-          <div class="stat-label">${label}</div>
-          <div class="stat-value">${value}</div>
-        </div>
-      `,
-                    )
-                    .join("");
+            function renderResults(session) {
+                const t = getLang();
+                const cleared = hasNumber(session.roundsCleared)
+                    ? Math.max(0, Number(session.roundsCleared))
+                    : 0;
+                const hits = hasNumber(session.hits)
+                    ? Math.max(0, Number(session.hits))
+                    : null;
+                const wrong = hasNumber(session.wrong)
+                    ? Math.max(0, Number(session.wrong))
+                    : null;
+                const records = session.records || {};
 
                 if (els.resultCard) {
-                    const acc = Math.round(session.accuracy * 100);
+                    const unit =
+                        cleared === 1 ? t.levelClearedUnit : t.levelsClearedUnit;
+                    const reached = reachedLevelText(session);
                     const flow =
-                        session.bestFlowStreak > 0
-                            ? `<p class="result-card-flow">${t.bestFlow} ×${Math.min(session.bestFlowStreak, 9)}</p>`
+                        Number(session.bestFlowStreak) > 0
+                            ? `<p class="result-card-flow">${t.bestFlow} ×${Math.min(
+                                  Number(session.bestFlowStreak),
+                                  9,
+                              )}</p>`
                             : "";
                     els.resultCard.innerHTML = `
         <p class="result-card-brand">${t.title}</p>
-        <p class="result-card-score">${session.score}</p>
-        <p class="result-card-meta">${t.roundReached} ${session.roundReached} · ${t.roundsCleared} ${session.roundsCleared} · ${t.accuracy} ${acc}%</p>
+        <p class="result-card-score">${fmtNumber(cleared)}</p>
+        <p class="result-card-unit">${unit}</p>
+        ${reached ? `<p class="result-card-meta"><span class="result-meta-line">${reached}</span></p>` : ""}
+        ${recordTagHtml(records.levels ? t.recordMostLevels : "", "good")}
         ${flow}
       `;
                 }
 
-                if (compact) {
-                    const summary = els.results.querySelector(".subtle");
-                    if (summary) {
-                        summary.textContent = t.summaryBody;
+                const tapsTotal =
+                    hits !== null && wrong !== null ? hits + wrong : null;
+
+                // Accuracy
+                let accValue = "—";
+                let accSub = "";
+                if (tapsTotal === 0) {
+                    accSub = t.noTapsThisSession;
+                } else if (hasNumber(session.accuracy)) {
+                    accValue = fmtPct2(session.accuracy);
+                    if (tapsTotal !== null) {
+                        accSub = tpl(t.tapsMatchedSub, {
+                            hits: fmtNumber(hits),
+                            total: fmtNumber(tapsTotal),
+                        });
                     }
                 }
+                const accBadge = records.accuracy
+                    ? recordTagHtml(t.recordBestAccuracy, "good")
+                    : records.worstAccuracy
+                      ? recordTagHtml(t.recordLowestAccuracy, "bad")
+                      : "";
+
+                // Avg pace
+                const paceValue = hasNumber(session.avgPaceSeconds)
+                    ? fmtPace(session.avgPaceSeconds)
+                    : "—";
+                const paceSub = hasNumber(session.avgPaceSeconds)
+                    ? t.avgPaceSub
+                    : "";
+                const paceBadge = records.pace
+                    ? recordTagHtml(t.recordBestPace, "good")
+                    : records.worstPace
+                      ? recordTagHtml(t.recordWorstPace, "bad")
+                      : "";
+
+                // Time lost to wrong taps
+                const lostValue = wrong !== null ? `${fmtNumber(wrong)}s` : "—";
+                const lostSub =
+                    wrong === null
+                        ? ""
+                        : wrong > 0
+                          ? tpl(t.timeLostSub, { n: wrong, n_s: wrong })
+                          : t.noWrongTaps;
+                const lostBadge = records.timeLost
+                    ? recordTagHtml(t.recordFewestLost, "good")
+                    : records.worstTimeLost
+                      ? recordTagHtml(t.recordMostLost, "bad")
+                      : "";
+
+                // Time played
+                const playedValue = hasNumber(session.elapsedSeconds)
+                    ? fmtDuration(Number(session.elapsedSeconds))
+                    : "—";
+                const playedBadge = records.longest
+                    ? recordTagHtml(t.recordLongest, "good")
+                    : "";
+
+                const cards = [
+                    [t.accuracyLabel, accValue, accSub, accBadge],
+                    [t.avgPace, paceValue, paceSub, paceBadge],
+                    [t.timeLost, lostValue, lostSub, lostBadge],
+                    [t.totalTimePlayed, playedValue, "", playedBadge],
+                ];
+
+                els.resultsGrid.innerHTML = cards
+                    .map(
+                        ([label, value, sub, badge]) => `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${value}</div>
+          ${sub ? `<div class="stat-sub">${sub}</div>` : ""}
+          ${badge}
+        </div>
+      `,
+                    )
+                    .join("");
             }
 
             function resultSummaryText(session) {
                 const t = getLang();
-                const acc = Math.round((session.accuracy || 0) * 100);
-                return `${t.title} — ${t.finalScore}: ${session.score} · ${t.roundReached}: ${session.roundReached} · ${t.roundsCleared}: ${session.roundsCleared} · ${t.accuracy}: ${acc}%`;
+                const cleared = Number(session.roundsCleared) || 0;
+                const parts = [
+                    `${t.title} — ${tpl(t.levelsCountShort, { n: cleared, n_s: cleared })}`,
+                ];
+                const reached = reachedLevelText(session);
+                if (reached) parts.push(reached);
+                const taps =
+                    (Number(session.hits) || 0) + (Number(session.wrong) || 0);
+                if (taps > 0 && hasNumber(session.accuracy)) {
+                    parts.push(
+                        `${t.accuracyLabel} ${fmtPct2(session.accuracy)}`,
+                    );
+                }
+                if (hasNumber(session.avgPaceSeconds)) {
+                    parts.push(
+                        tpl(t.rowPace, { s: fmtPace(session.avgPaceSeconds) }),
+                    );
+                }
+                const wrong = Number(session.wrong) || 0;
+                if (wrong > 0) {
+                    parts.push(
+                        tpl(t.rowLost, {
+                            s: fmtNumber(wrong),
+                            n: wrong,
+                            n_s: wrong,
+                        }),
+                    );
+                }
+                if (hasNumber(session.elapsedSeconds)) {
+                    parts.push(
+                        tpl(t.timePlayed, {
+                            time: fmtDuration(Number(session.elapsedSeconds)),
+                        }),
+                    );
+                }
+                if (Number(session.bestFlowStreak) > 0) {
+                    parts.push(
+                        `${t.bestFlow} ×${Math.min(Number(session.bestFlowStreak), 9)}`,
+                    );
+                }
+                return parts.join(" · ");
             }
 
             function showScreen(screen) {
+                if (screen !== "game") closeLevelBreak();
                 const screens = [els.home, els.gameWrap, els.results, els.stats];
                 for (const el of screens) {
                     el.classList.remove("active");

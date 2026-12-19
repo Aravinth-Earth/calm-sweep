@@ -22,6 +22,8 @@
             els.viewStatsBtn.addEventListener("click", () => showScreen("stats"));
             els.statsToggleBtn.addEventListener("click", toggleStatsBar);
             els.pauseBtn.addEventListener("click", () => setPaused(!state.paused));
+            els.nextLevelBtn?.addEventListener("click", nextLevel);
+            els.endSessionBtn?.addEventListener("click", endSessionFromBreak);
             els.resumeBtn.addEventListener("click", () => setPaused(false));
             els.restartBtn.addEventListener("click", () => {
                 if (typeof window.insights === "function")
@@ -55,6 +57,7 @@
                 state.bonusSeconds = 0;
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
+                if (typeof closeLevelBreak === "function") closeLevelBreak();
                 showScreen("home");
             });
             els.homeBtn.addEventListener("click", () => {
@@ -72,6 +75,7 @@
                 state.bonusSeconds = 0;
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
+                if (typeof closeLevelBreak === "function") closeLevelBreak();
                 showScreen("home");
             });
             els.soundBtn.addEventListener("click", toggleSound);
@@ -156,7 +160,7 @@
                 }
                 if (state.target) {
                     renderTarget();
-                    const { cols } = getBoardDimensions(state.sessionRound);
+                    const { cols } = getBoardDimensions();
                     els.board.style.setProperty("--cols", cols);
                     els.board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
                     els.board.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
@@ -198,6 +202,7 @@
                 } catch (_) {}
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
+                if (typeof closeLevelBreak === "function") closeLevelBreak();
                 showScreen("home");
             });
             document.addEventListener("visibilitychange", () => {
@@ -210,7 +215,10 @@
                 : "easy";
             state.grid = validGrid(prefs.grid);
             state.mode = prefs.mode === "shape" ? "shape" : "color";
-            state.language = prefs.language === "ta" ? "ta" : inferLanguage();
+            state.language =
+                prefs.language === "ta" || prefs.language === "en"
+                    ? prefs.language
+                    : inferLanguage();
             applyLanguage();
             syncGridButtons();
             syncDifficultyButtons();

@@ -120,6 +120,12 @@
                 if (typeof updateGameNote === "function") {
                     updateGameNote();
                 }
+                if (
+                    state.awaitingNext &&
+                    typeof renderLevelBreak === "function"
+                ) {
+                    renderLevelBreak();
+                }
             }
 
             function setLanguage(language) {
