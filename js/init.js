@@ -58,6 +58,34 @@
             });
             els.soundBtn.addEventListener("click", toggleSound);
             els.resetStatsBtn.addEventListener("click", resetStats);
+            els.copyResultBtn?.addEventListener("click", async () => {
+                if (!state.lastSession) return;
+                const t = getLang();
+                let ok = true;
+                try {
+                    if (navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(
+                            resultSummaryText(state.lastSession),
+                        );
+                    } else {
+                        ok = false;
+                    }
+                } catch (_) {
+                    ok = false;
+                }
+                if (els.copyResultBtnLabel) {
+                    els.copyResultBtnLabel.textContent = ok
+                        ? t.copied
+                        : t.copyFailed;
+                }
+                clearTimeout(state._copyTimer);
+                state._copyTimer = setTimeout(() => {
+                    if (els.copyResultBtnLabel) {
+                        els.copyResultBtnLabel.textContent =
+                            getLang().copyResult;
+                    }
+                }, 1600);
+            });
             els.statsBackBtn.addEventListener("click", () => showScreen("home"));
             els.difficultyButtons
                 ?.querySelectorAll("[data-difficulty]")
@@ -83,6 +111,9 @@
                         state.mode = button.dataset.mode;
                         savePrefs();
                         syncModeButtons();
+                        if (typeof updateModeLegend === "function") {
+                            updateModeLegend();
+                        }
                         if (state.target) renderTarget();
                     });
                 });

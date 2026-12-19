@@ -6,6 +6,8 @@
                 state.paused = false;
                 const difficulty = getDifficultyConfig();
                 state.roundWrong = 0;
+                state._roundCleared = false;
+                els.boardWrapper?.classList.remove("round-clear");
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
@@ -40,6 +42,7 @@
                 renderTarget();
                 renderBoard();
                 updateFlowBadge();
+                updateGameNote();
                 tick();
             }
 
@@ -104,8 +107,16 @@
                 if (roundWrong === 0) state.flowStreak += 1;
                 else state.flowStreak = 0;
                 state.lastRoundWrong = roundWrong;
+                state.bestFlowStreak = Math.max(
+                    state.bestFlowStreak,
+                    state.flowStreak,
+                );
+                state._roundCleared = true;
+                els.boardWrapper?.classList.add("round-clear");
                 updateHUD();
                 updateFlowBadge();
+                updateGameNote();
+                haptic(10);
                 playTone(960, 0.07, "sine");
                 if (typeof window.insights === "function") {
                     const timing = state._roundTiming || {
@@ -143,6 +154,8 @@
                 clearAdvance();
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
+                state._roundCleared = false;
+                els.boardWrapper?.classList.remove("round-clear");
 
                 const remaining = state.targetsRemaining;
                 // Same condition the results screen uses to say "cleared" vs
@@ -186,8 +199,10 @@
                     remaining,
                     roundsCleared: state.roundsCleared,
                     roundReached: state.sessionRound,
+                    bestFlowStreak: state.bestFlowStreak,
                     mode: state.mode,
                 };
+                state.lastSession = session;
 
                 saveStats(session);
                 renderResults(session);
@@ -236,12 +251,32 @@
                     )
                     .join("");
 
+                if (els.resultCard) {
+                    const acc = Math.round(session.accuracy * 100);
+                    const flow =
+                        session.bestFlowStreak > 0
+                            ? `<p class="result-card-flow">${t.bestFlow} ×${Math.min(session.bestFlowStreak, 9)}</p>`
+                            : "";
+                    els.resultCard.innerHTML = `
+        <p class="result-card-brand">${t.title}</p>
+        <p class="result-card-score">${session.score}</p>
+        <p class="result-card-meta">${t.roundReached} ${session.roundReached} · ${t.roundsCleared} ${session.roundsCleared} · ${t.accuracy} ${acc}%</p>
+        ${flow}
+      `;
+                }
+
                 if (compact) {
                     const summary = els.results.querySelector(".subtle");
                     if (summary) {
                         summary.textContent = t.summaryBody;
                     }
                 }
+            }
+
+            function resultSummaryText(session) {
+                const t = getLang();
+                const acc = Math.round((session.accuracy || 0) * 100);
+                return `${t.title} — ${t.finalScore}: ${session.score} · ${t.roundReached}: ${session.roundReached} · ${t.roundsCleared}: ${session.roundsCleared} · ${t.accuracy}: ${acc}%`;
             }
 
             function showScreen(screen) {
@@ -261,6 +296,9 @@
                             : els.stats;
                 next.hidden = false;
                 next.classList.add("active");
+                if (screen !== "game") {
+                    els.boardWrapper?.classList.remove("round-clear");
+                }
                 const shell = document.querySelector(".shell");
                 shell?.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle(
