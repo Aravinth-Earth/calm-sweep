@@ -13,7 +13,8 @@ dependencies. The repository is the deployable artifact.
 - `index.html` — the game
 - `privacy.html` — what it stores
 - `css/` — the game's own styles
-- `js/` — the game's own modules
+- `js/` — the game's own modules (including the pure level curve in `js/difficulty.js`)
+- `scripts/build-version.mjs` — writes `js/version.js` from `VERSION` + git metadata at deploy time
 - `assets/` — shared tokens, base, themes, accessibility, shell, icons
 - `test/` — Playwright playtests (Python), run against a local server
 
@@ -27,11 +28,11 @@ python3 -m http.server 8102
 ## Tests
 
 ```bash
-pip install playwright && playwright install chromium
-python3 test/test_cs_human.py
+node --test test/difficulty.test.mjs
 ```
 
-The tests drive the game at `http://127.0.0.1:8102/`, so start the server first.
+The Playwright suite drives the game at `http://127.0.0.1:8102/`, so start the
+server first (`pip install playwright && playwright install chromium`).
 
 ## Deploy
 

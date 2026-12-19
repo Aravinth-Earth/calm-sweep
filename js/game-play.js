@@ -236,6 +236,43 @@
                 return Number.isFinite(n) ? Math.max(0, Math.min(n, max)) : 0;
             }
 
+            // The per-game id lives only in memory for this game. It is read
+            // by the tracker when each event is posted, and retired here when
+            // the game ends (timeout, home, restart or tab close).
+            function reportGameEnd(reason) {
+                if (!state.gameId || state._gameEndedSent) return;
+                state._gameEndedSent = true;
+                const seconds = Math.max(
+                    0,
+                    Math.floor(
+                        (performance.now() - (state._gameStartedAt || performance.now())) /
+                            1000,
+                    ),
+                );
+                if (typeof window.insights === "function") {
+                    window.insights(
+                        "calm:game_end",
+                        `${state.grid}:${reason}:${insightField(state.roundsCleared, 999)}:${insightField(state.sessionRound, 999)}:${insightField(seconds, 9999)}`,
+                    );
+                }
+                state.gameId = null;
+                try {
+                    window.__insightsGameId = "";
+                } catch (_) {}
+            }
+
+            function newGameId() {
+                if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+                // UUID-shaped fallback for contexts without randomUUID.
+                const hex = (n) => {
+                    let out = "";
+                    for (let i = 0; i < n; i++)
+                        out += Math.floor(Math.random() * 16).toString(16);
+                    return out;
+                };
+                return `${hex(8)}-${hex(4)}-4${hex(3)}-a${hex(3)}-${hex(12)}`;
+            }
+
             // Aggregate correct-tap gaps inside the round; round_done reports
             // them once, so there is no per-tap insights() call.
             function recordCorrectGap() {
@@ -277,12 +314,18 @@
                 }
                 updateFlowBadge();
                 state._sessionCloseSent = false;
+                state._gameEndedSent = false;
+                state.gameId = newGameId();
+                state._gameStartedAt = performance.now();
+                try {
+                    window.__insightsGameId = state.gameId;
+                } catch (_) {}
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 syncDifficultyButtons();
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:session_start",
-                        `${state.difficulty}:${state.mode}:${state.language}`,
+                        `${state.difficulty}:${state.mode}:${state.language}:${state.grid}`,
                     );
                 beginRound();
             }

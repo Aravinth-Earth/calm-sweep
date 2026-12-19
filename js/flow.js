@@ -4,7 +4,6 @@
                 state.running = true;
                 state.ended = false;
                 state.paused = false;
-                const difficulty = getDifficultyConfig();
                 state.roundWrong = 0;
                 state._roundCleared = false;
                 els.boardWrapper?.classList.remove("round-clear");
@@ -15,16 +14,17 @@
                 els.pauseOverlay.classList.remove("active");
                 els.pauseBtn.setAttribute("aria-pressed", "false");
                 showScreen("game");
-                state.gridCap = computeGridCap();
                 buildItems();
                 const carriedBonus = Math.max(0, state.bonusSeconds || 0);
-                state.roundDuration = computeRoundDuration(
+                const config =
+                    state.levelConfig ||
+                    levelConfig(state.sessionRound, state.grid, state.difficulty);
+                state.roundDuration = roundBudget(
+                    config,
                     state.targetCount,
-                    state.sessionRound,
-                    difficulty,
                     carriedBonus,
                 );
-                state._roundBonus = carriedBonus;
+                state._roundBonus = Math.min(carriedBonus, config.bonusCap);
                 state.bonusSeconds = 0;
                 state.timeLeft = state.roundDuration;
                 const started = performance.now();
@@ -102,7 +102,9 @@
                 clearTimer();
                 clearAdvance();
 
-                const difficulty = getDifficultyConfig();
+                const config =
+                    state.levelConfig ||
+                    levelConfig(state.sessionRound, state.grid, state.difficulty);
                 const now = performance.now();
                 const seconds = Math.max(
                     0,
@@ -112,7 +114,7 @@
                 const roundWrong = state.roundWrong;
                 state.bonusSeconds = Math.min(
                     leftSec,
-                    Math.max(0, difficulty.bonusCap || 0),
+                    Math.max(0, config.bonusCap || 0),
                 );
                 state.roundsCleared += 1;
                 state.score += Math.round(state.timeLeft * 2);
@@ -199,6 +201,7 @@
                         );
                     }
                 }
+                reportGameEnd("timeout");
                 const accuracy =
                     state.hits + state.wrong === 0
                         ? 0
