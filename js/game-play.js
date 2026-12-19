@@ -24,7 +24,9 @@
             function renderBoard() {
                 els.board.innerHTML = "";
                 const { cols } = getBoardDimensions(state.sessionRound);
-                els.board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                els.board.style.setProperty("--cols", cols);
+                els.board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                els.board.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
                 const tileColor = isShapeMode() ? "#e8eef8" : null;
                 const frag = document.createDocumentFragment();
                 state.items.forEach((item) => {

@@ -95,7 +95,9 @@
                 if (state.target) {
                     renderTarget();
                     const { cols } = getBoardDimensions(state.sessionRound);
-                    els.board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+                    els.board.style.setProperty("--cols", cols);
+                    els.board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                    els.board.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
                 }
             });
 

@@ -1,126 +1,186 @@
-            .app {
-                padding: 0;
-            }
-            .topbar,
-            .content {
-                padding-left: 14px;
-                padding-right: 14px;
-            }
-            .content {
-                padding-bottom: 14px;
-            }
-            .screen {
-                inset: 10px 14px 14px;
-            }
-            .hud-top {
-                grid-template-columns: 1fr;
-            }
-            .actions {
-                flex-direction: row;
-                align-items: center;
-                flex-wrap: wrap;
-                gap: 8px;
-            }
-            .home-actions .btn-primary {
-                width: 100%;
-            }
-            .home-actions .btn-compact {
-                width: auto;
-            }
-            .target-card {
-                min-height: 0;
-                padding-right: 86px;
-            }
-            .progress-card {
-                position: absolute;
-                top: 14px;
-                right: 14px;
-                min-width: 60px;
-                padding: 6px;
-                gap: 2px;
-                z-index: 2;
-            }
-            .ring {
-                width: 42px;
-                height: 42px;
-            }
-            .ring span {
-                font-size: 0.76rem;
-            }
-            .btn-label {
-                display: none;
-            }
-            .btn {
-                min-width: 38px;
-                padding: 0 12px;
-            }
-            .btn-icon {
-                width: 1.4em;
-                margin-right: 0;
-                font-size: 1.1em;
-            }
-            .btn-compact {
-                min-height: 32px;
-                padding: 0 7px;
-            }
-            #resetStatsBtn {
-                display: none;
+            /* Compact phone layout. Kept behind a media query so tablets and
+               desktop monitors keep their labels and the how-to-play panel. */
+            @media (max-width: 720px) {
+                .topbar,
+                .content {
+                    padding-left: clamp(8px, 2.5vw, 18px);
+                    padding-right: clamp(8px, 2.5vw, 18px);
+                }
+                .content {
+                    padding-bottom: 12px;
+                }
+                .hud-top {
+                    grid-template-columns: 1fr;
+                }
+                .actions {
+                    flex-direction: row;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                }
+                .home-actions .btn-primary {
+                    width: 100%;
+                }
+                .home-actions .btn-compact {
+                    width: auto;
+                }
+                .target-card {
+                    min-height: 0;
+                    padding-right: 86px;
+                }
+                .progress-card {
+                    position: absolute;
+                    top: 14px;
+                    right: 14px;
+                    min-width: 60px;
+                    padding: 6px;
+                    gap: 2px;
+                    z-index: 2;
+                }
+                .ring {
+                    width: 42px;
+                    height: 42px;
+                }
+                .ring span {
+                    font-size: 0.76rem;
+                }
+                .btn-label {
+                    display: none;
+                }
+                .btn {
+                    min-width: 38px;
+                    padding: 0 12px;
+                    font-size: 0.92rem;
+                }
+                .btn-icon {
+                    width: 1.4em;
+                    margin-right: 0;
+                    font-size: 1.1em;
+                }
+                .btn-compact {
+                    padding: 0 7px;
+                }
+                #resetStatsBtn {
+                    display: none;
+                }
+
+                .hero-grid {
+                    gap: 10px;
+                }
+                .topbar {
+                    padding-top: 14px;
+                    padding-bottom: 6px;
+                }
+                h1 {
+                    font-size: 1.5rem;
+                }
+                .home .panel {
+                    padding: 12px;
+                }
+                .home .chips {
+                    gap: 6px;
+                }
+                .home .chip {
+                    min-height: 28px;
+                    padding: 0 9px;
+                    font-size: 0.8rem;
+                }
+                .home .footer-note {
+                    display: none;
+                }
+                .home .hero-grid > div:last-child {
+                    display: none;
+                }
+                .results-grid,
+                .stats-grid {
+                    grid-template-columns: 1fr;
+                }
+                .results-grid .stat {
+                    padding: 10px;
+                }
+                .stats-grid .stat {
+                    padding: 10px;
+                }
+                .results-screen .subtle {
+                    font-size: 0.9rem;
+                }
+                .results-screen .actions {
+                    gap: 8px;
+                }
             }
 
-            .hero-grid {
-                gap: 10px;
-            }
-            .topbar {
-                padding-top: 14px;
-                padding-bottom: 6px;
-            }
-            h1 {
-                font-size: 1.5rem;
-            }
-            .home .panel {
-                padding: 12px;
-            }
-            .home .chips {
-                gap: 6px;
-            }
-            .home .chip {
-                min-height: 28px;
-                padding: 0 9px;
-                font-size: 0.8rem;
-            }
-            .home .footer-note {
-                display: none;
-            }
-            .home .hero-grid > div:last-child {
-                display: none;
-            }
-            .results-grid,
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-            .results-grid .stat {
-                padding: 10px;
-            }
-            .stats-grid .stat {
-                padding: 10px;
-            }
-            .results-screen .subtle {
-                font-size: 0.9rem;
-            }
-            .results-screen .actions {
-                gap: 8px;
-            }
-            .game-board {
-                gap: 4px;
-                padding: 6px;
-                border-radius: 12px;
-            }
-            .tile {
-                border-radius: 6px;
-            }
-            .btn {
-                min-height: 42px;
-                font-size: 0.92rem;
+            /* Short landscape viewports (phones on their side): use the width
+               for the HUD and controls beside the board, and give the board
+               the full height so the whole grid still fits. */
+            @media (max-height: 560px) {
+                .shell {
+                    width: min(100%, 640px);
+                    border-radius: 18px;
+                }
+                .topbar {
+                    padding-top: 4px;
+                    padding-bottom: 2px;
+                }
+                .topbar .eyebrow {
+                    display: none;
+                }
+                .topbar h1 {
+                    font-size: 1.1rem;
+                }
+                .content {
+                    padding-top: 4px;
+                    padding-bottom: 6px;
+                }
+                .game-wrap.active {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 132px;
+                    grid-template-rows: auto 1fr;
+                    grid-template-areas:
+                        "board top"
+                        "board actions";
+                    align-items: center;
+                    gap: 6px;
+                    padding: 2px 4px;
+                }
+                .board-wrapper {
+                    grid-area: board;
+                    width: 100%;
+                    height: 100%;
+                    padding: 0;
+                }
+                .game-top {
+                    grid-area: top;
+                    align-self: end;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 6px;
+                    padding: 0;
+                }
+                .game-target-shape {
+                    justify-content: center;
+                }
+                .target-shape-box {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 12px;
+                }
+                .shape-big {
+                    width: 28px;
+                    height: 28px;
+                }
+                .ring {
+                    width: 40px;
+                    height: 40px;
+                }
+                .game-actions {
+                    grid-area: actions;
+                    align-self: start;
+                    display: grid;
+                    grid-template-columns: repeat(2, 48px);
+                    justify-content: center;
+                    gap: 6px;
+                    padding: 0;
+                }
             }
 
             @media (prefers-reduced-motion: reduce) {
@@ -132,4 +192,3 @@
                     scroll-behavior: auto !important;
                 }
             }
-        </style>
