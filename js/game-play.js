@@ -147,6 +147,13 @@
                     : `+${shown}s ${getLang().carriedNext}`;
             }
 
+            function bankedTimeText(seconds) {
+                const shown = fmtSeconds1(seconds);
+                return state.language === "ta"
+                    ? `+${shown} நொடி ${getLang().banked}`
+                    : `+${shown}s ${getLang().banked}`;
+            }
+
             function updateGameNote() {
                 if (!els.gameNoteText) return;
                 const t = getLang();
@@ -198,13 +205,13 @@
                             ? `+${fmtSeconds1(bonus)} நொடி`
                             : `+${fmtSeconds1(bonus)}s`
                         : "";
-                    els.bonusChip.title = showBonus
-                        ? carriedTimeText(bonus)
+                    const bonusTitle = showBonus
+                        ? isNonstopFormat()
+                            ? bankedTimeText(bonus)
+                            : carriedTimeText(bonus)
                         : "";
-                    els.bonusChip.setAttribute(
-                        "aria-label",
-                        showBonus ? carriedTimeText(bonus) : "",
-                    );
+                    els.bonusChip.title = bonusTitle;
+                    els.bonusChip.setAttribute("aria-label", bonusTitle);
                 }
                 els.scoreValue.textContent = state.score;
                 els.hitsValue.textContent = state.hits;
@@ -259,7 +266,7 @@
                 if (typeof window.insights === "function") {
                     window.insights(
                         "calm:game_end",
-                        `${state.grid}:${reason}:${insightField(state.roundsCleared, 999)}:${insightField(state.sessionRound, 999)}:${insightField(seconds, 9999)}`,
+                        `${state.grid}:${reason}:${insightField(state.roundsCleared, 999)}:${insightField(state.sessionRound, 999)}:${insightField(seconds, 9999)}:${formatCode()}:${formatDurationField()}`,
                     );
                 }
                 state.gameId = null;
@@ -342,7 +349,7 @@
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:session_start",
-                        `${state.difficulty}:${state.mode}:${state.language}:${state.grid}`,
+                        `${state.difficulty}:${state.mode}:${state.language}:${state.grid}:${formatCode()}:${formatDurationField()}`,
                     );
                 beginRound();
             }

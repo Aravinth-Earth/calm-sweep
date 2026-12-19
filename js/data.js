@@ -1,5 +1,7 @@
             const STORAGE_KEY = "calmSweepStats.v1";
             const PREFS_KEY = "calmSweepPrefs.v1";
+            const BEST_KEY = "calmSweepBest.v1";
+            const TIMED_DURATIONS = [60, 180, 300];
             const ROUND_SECONDS = 60;
             // How long the round-clear receipt stays on the note row before
             // the next level begins.
@@ -213,6 +215,26 @@
                     durHour: "h",
                     durMin: "m",
                     durSec: "s",
+                    // --- Formats (Classic / Non-stop / Timed) ---
+                    format: "Format",
+                    formatClassic: "Classic",
+                    formatNonstop: "Non-stop",
+                    formatTimed: "Timed",
+                    duration: "Duration",
+                    duration1: "1 min",
+                    duration3: "3 min",
+                    duration5: "5 min",
+                    formatClassicDesc:
+                        "A fresh clock each level. Clear it before it runs out.",
+                    formatNonstopDesc:
+                        "No card between levels. Fast clears bank time for the next one.",
+                    formatTimedDesc:
+                        "One fixed clock. Clear as many levels as you can.",
+                    banked: "banked",
+                    bestLevels: "Best levels",
+                    formatTitle: "By format",
+                    formatPlaysSub: "{n} session{n_s} · {pct}% matched",
+                    formatNoPlays: "No sessions yet",
                 },
                 ta: {
                     title: "அமைதி Sweep",
@@ -386,6 +408,25 @@
                     durHour: " மணி",
                     durMin: " நிமிடம்",
                     durSec: " விநாடி",
+                    format: "விளையாட்டு வகை",
+                    formatClassic: "வழக்கமானது",
+                    formatNonstop: "தொடர்ச்சி",
+                    formatTimed: "நேர வரம்பு",
+                    duration: "கால அளவு",
+                    duration1: "1 நிமிடம்",
+                    duration3: "3 நிமிடம்",
+                    duration5: "5 நிமிடம்",
+                    formatClassicDesc:
+                        "ஒவ்வொரு நிலைக்கும் புதிய கடிகாரம். நேரம் தீரும் முன் முடிக்கவும்.",
+                    formatNonstopDesc:
+                        "நிலைகளுக்கு இடையே இடைவெளி இல்லை. வேகமாக முடித்தால் அடுத்த நிலைக்கு நேரம் சேமிக்கப்படும்.",
+                    formatTimedDesc:
+                        "ஒரே நிலையான கடிகாரம். முடிந்தவரை அதிக நிலைகளை முடிக்கவும்.",
+                    banked: "சேமிப்பு",
+                    bestLevels: "சிறந்த நிலைகள்",
+                    formatTitle: "வகை வாரியாக",
+                    formatPlaysSub: "{n} அமர்வுகள் · {pct}% பொருத்தம்",
+                    formatNoPlays: "இன்னும் அமர்வுகள் இல்லை",
                 },
             };
             const MOBILE_ITEMS = 30;

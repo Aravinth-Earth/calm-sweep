@@ -35,7 +35,7 @@
                     if (typeof window.insights === "function")
                         window.insights(
                             "calm:quit",
-                            `pause:${state.sessionRound}`,
+                            `pause:${state.sessionRound}:${formatCode()}`,
                         );
                     clearTimer();
                     els.pauseOverlay.hidden = false;

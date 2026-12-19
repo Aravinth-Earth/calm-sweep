@@ -4,9 +4,16 @@
                         localStorage.getItem(STORAGE_KEY),
                     );
                     if (parsed && typeof parsed === "object") {
-                        if (Array.isArray(parsed.sessions)) return parsed;
+                        const byFormat =
+                            parsed.byFormat && typeof parsed.byFormat === "object"
+                                ? parsed.byFormat
+                                : {};
+                        if (Array.isArray(parsed.sessions)) {
+                            return { ...parsed, byFormat };
+                        }
                         return {
                             ...parsed,
+                            byFormat,
                             sessions: [],
                         };
                     }
@@ -20,6 +27,7 @@
                     bestRounds: 0,
                     totalRoundsCleared: 0,
                     lastPlayed: null,
+                    byFormat: {},
                     sessions: [],
                 };
             }
@@ -36,6 +44,36 @@
                 const v = Number(value);
                 if (!hasNumber(current)) return v;
                 return Math.max(Number(current), v);
+            }
+
+            function loadBestMap() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(BEST_KEY));
+                    if (parsed && typeof parsed === "object") return parsed;
+                } catch (_) {}
+                return {};
+            }
+
+            // Best levels cleared, keyed per format and setup:
+            // nonstop:grid:difficulty, timed:grid:difficulty:duration.
+            function saveModeBest(session) {
+                const format = gameFormat();
+                if (format === "classic") return null;
+                const best = loadBestMap();
+                const key =
+                    format === "timed"
+                        ? `timed:${state.grid}:${state.difficulty}:${state.duration}`
+                        : `nonstop:${state.grid}:${state.difficulty}`;
+                const previous = Math.max(0, Number(best[key]) || 0);
+                const value = Math.max(previous, session.roundsCleared);
+                best[key] = value;
+                try {
+                    localStorage.setItem(BEST_KEY, JSON.stringify(best));
+                } catch (_) {
+                    if (typeof window.insights === "function")
+                        window.insights("calm:save_failed", "modeBest");
+                }
+                return value;
             }
 
             function saveStats(session) {
@@ -60,7 +98,11 @@
                     roundReached: session.roundReached,
                     difficulty: state.difficulty,
                     grid: state.grid,
+                    format: session.format || "classic",
                 };
+                if (hasNumber(session.duration)) {
+                    row.duration = Number(session.duration);
+                }
                 // Additive, local-only session detail. Older rows simply do
                 // not have these fields and are rendered without guesses.
                 if (session.mode === "shape" || session.mode === "color") {
@@ -103,6 +145,40 @@
                     Number(session.timeSavedSeconds) || 0,
                 );
 
+                const formatKey = session.format || "classic";
+                const prevFormat = (stats.byFormat &&
+                    stats.byFormat[formatKey]) || {
+                    plays: 0,
+                    bestScore: 0,
+                    avgAccuracy: 0,
+                    bestAccuracy: 0,
+                    bestRounds: 0,
+                    totalRoundsCleared: 0,
+                };
+                const formatPlays = (Number(prevFormat.plays) || 0) + 1;
+                const nextFormat = {
+                    plays: formatPlays,
+                    bestScore: Math.max(
+                        Number(prevFormat.bestScore) || 0,
+                        Number(session.score) || 0,
+                    ),
+                    avgAccuracy:
+                        ((Number(prevFormat.avgAccuracy) || 0) *
+                            (Number(prevFormat.plays) || 0) +
+                            accuracy) /
+                        formatPlays,
+                    bestAccuracy: Math.max(
+                        Number(prevFormat.bestAccuracy) || 0,
+                        accuracy,
+                    ),
+                    bestRounds: Math.max(
+                        Number(prevFormat.bestRounds) || 0,
+                        Number(session.roundsCleared) || 0,
+                    ),
+                    totalRoundsCleared:
+                        (Number(prevFormat.totalRoundsCleared) || 0) +
+                        (Number(session.roundsCleared) || 0),
+                };
                 const next = {
                     plays,
                     bestScore: Math.max(
@@ -123,6 +199,10 @@
                         (Number(stats.totalRoundsCleared) || 0) +
                         (Number(session.roundsCleared) || 0),
                     lastPlayed: playedAt,
+                    byFormat: {
+                        ...(stats.byFormat || {}),
+                        [formatKey]: nextFormat,
+                    },
                     sessions: [row, ...(stats.sessions || [])].slice(0, 25),
 
                     // Cumulative penalty / time / pace totals. They only
@@ -278,6 +358,7 @@
                     hits !== null && wrong !== null ? hits + wrong : null;
                 const difficulty = sessionDifficultyLabel(session, t);
                 const mode = sessionModeLabel(session, t);
+                const format = sessionFormatLabel(session, t);
 
                 const title =
                     cleared !== null && cleared > 0
@@ -287,6 +368,9 @@
                 const tags = [];
                 if (difficulty) {
                     tags.push(`<span class="session-tag">${difficulty}</span>`);
+                }
+                if (format) {
+                    tags.push(`<span class="session-tag">${format}</span>`);
                 }
                 if (mode) {
                     tags.push(`<span class="session-tag">${mode}</span>`);
@@ -413,6 +497,57 @@
                         els.statsRecords.hidden = true;
                     } else {
                         renderRecords(stats, t);
+                    }
+                }
+
+                if (els.formatStats) {
+                    const hasFormat = ["classic", "nonstop", "timed"].some(
+                        (key) =>
+                            Number(stats.byFormat?.[key]?.plays) > 0,
+                    );
+                    if (empty || !hasFormat) {
+                        els.formatStats.innerHTML = "";
+                        els.formatStats.hidden = true;
+                        if (els.statsFormatTitle) {
+                            els.statsFormatTitle.hidden = true;
+                        }
+                    } else {
+                        els.formatStats.hidden = false;
+                        if (els.statsFormatTitle) {
+                            els.statsFormatTitle.hidden = false;
+                        }
+                        els.formatStats.innerHTML = [
+                            "classic",
+                            "nonstop",
+                            "timed",
+                        ]
+                            .map((key) => {
+                                const f = (stats.byFormat &&
+                                    stats.byFormat[key]) || {
+                                    plays: 0,
+                                    bestRounds: 0,
+                                    avgAccuracy: 0,
+                                };
+                                const plays = Number(f.plays) || 0;
+                                const pct = (
+                                    (Number(f.avgAccuracy) || 0) * 100
+                                ).toFixed(2);
+                                const sub = plays
+                                    ? `${t.bestLevels} · ${tpl(t.formatPlaysSub, {
+                                          n: plays,
+                                          n_s: plays,
+                                          pct,
+                                      })}`
+                                    : t.formatNoPlays;
+                                return `
+        <div class="stat">
+          <div class="stat-label">${formatLabelFor(key)}</div>
+          <div class="stat-value">${plays ? fmtNumber(f.bestRounds) : "—"}</div>
+          <div class="stat-sub">${sub}</div>
+        </div>
+      `;
+                            })
+                            .join("");
                     }
                 }
 
