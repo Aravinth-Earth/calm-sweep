@@ -16,105 +16,128 @@
                 gap: 8px;
             }
 
-            .game-top {
+            /* Quiet metadata row: carry chip left, level pill right. */
+            .game-hud {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                flex-shrink: 0;
+                min-width: 0;
+            }
+            .game-meta {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 10px;
-                flex-shrink: 0;
-                padding: 0;
-            }
-
-            .game-target-shape {
-                display: flex;
-                align-items: center;
-                gap: 10px;
+                gap: 8px;
+                min-height: 20px;
                 min-width: 0;
             }
+            .level-chip,
+            .bonus-chip {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 9px;
+                border-radius: 999px;
+                font-size: 0.68rem;
+                line-height: 1.3;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+            .level-chip {
+                margin-left: auto;                /* stays top-right when bonusChip is hidden */
+                font-weight: 700;
+                color: var(--clay-soft);
+                background: var(--clay-chip);
+                border: 1px solid var(--clay-card-edge);
+            }
+            .bonus-chip {
+                font-weight: 800;
+                color: var(--clay-ink);
+                background: var(--clay-track);
+                border: 1px solid var(--clay-ring-track);
+            }
+            .bonus-chip[hidden] { display: none !important; }
 
-            .target-shape-box {
-                width: 52px;
-                height: 52px;
+            /* Critical trio strip: target hero left, count centre, timer ring right. */
+            .hud-strip {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 12px;
                 border-radius: 16px;
+                background: var(--clay-chip);
+                border: 1px solid var(--clay-card-edge);
+                min-width: 0;
+            }
+            .hud-lead {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 5px;
+                flex: 0 0 auto;
+                min-width: 0;
+            }
+            .target-shape-box {
+                width: 64px;
+                height: 64px;
+                border-radius: 18px;
                 display: grid;
                 place-items: center;
                 flex-shrink: 0;
                 background: var(--tile-bg, var(--clay-neutral));
                 color: var(--clay-shape);
                 transition: background-color 200ms ease;
+                outline: 2px solid var(--clay-target-ring);
+                outline-offset: 3px;
                 box-shadow:
                     inset 0 2px 1px var(--clay-hi),
                     inset 0 -4px 2px var(--clay-lo),
                     0 4px 0 var(--clay-edge),
                     0 6px 12px -4px var(--clay-drop);
             }
+            .shape-big { width: 56%; height: 56%; display: grid; place-items: center; }
+            .shape-big svg { width: 100%; height: 100%; display: block; }
 
-            .shape-big {
-                width: 56%;
-                height: 56%;
-                display: grid;
-                place-items: center;
-            }
-            .shape-big svg {
-                width: 100%;
-                height: 100%;
-                display: block;
-            }
-
-            .target-copy {
-                display: flex;
-                flex-direction: column;
-                gap: 2px;
-                min-width: 0;
-            }
             .target-count {
-                font-size: 1.32rem;
+                flex: 1 1 auto;
+                min-width: 0;
+                display: flex;
+                align-items: baseline;
+                justify-content: center;
+                gap: 0.2em;
+                font-size: 1.8rem;
                 font-weight: 800;
-                color: var(--clay-ink);
-                line-height: 1.05;
+                line-height: 0.9;
                 letter-spacing: -0.02em;
-                text-align: left;
-                white-space: nowrap;
-            }
-            .level-chip {
-                font-size: 0.68rem;
-                font-weight: 700;
-                line-height: 1.1;
-                color: var(--clay-soft);
+                color: var(--clay-ink);
                 white-space: nowrap;
                 font-variant-numeric: tabular-nums;
             }
-
-            .game-timer {
-                flex-shrink: 0;
-                display: flex;
-                align-items: center;
+            .count-num { font-size: 1em; }
+            .count-unit {
+                font-size: 0.55em;
+                font-weight: 700;
+                line-height: 1.2;
+                letter-spacing: 0;
+                color: var(--clay-soft);
             }
 
+            .game-timer { flex-shrink: 0; display: flex; align-items: center; }
             .ring {
                 --p: 1;
-                width: 48px;
-                height: 48px;
                 position: relative;
                 display: grid;
                 place-items: center;
+                width: 60px;
+                height: 60px;
+                flex: 0 0 auto;
             }
-            .ring svg {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                transform: rotate(-90deg);
-            }
-            .ring-bg {
-                fill: none;
-                stroke: var(--clay-ring-track);
-                stroke-width: 7;
-            }
+            .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+            .ring-bg { fill: none; stroke: var(--clay-ring-track); stroke-width: 8; }
             .ring-progress {
                 fill: none;
                 stroke: var(--clay-timer);
-                stroke-width: 7;
+                stroke-width: 8;
                 stroke-linecap: round;
                 transition: stroke-dashoffset 0.15s ease;
             }
@@ -122,10 +145,14 @@
                 position: relative;
                 z-index: 1;
                 color: var(--clay-ink);
-                font-size: 0.78rem;
+                font-size: 1.05rem;
                 font-weight: 800;
+                line-height: 1;
                 font-variant-numeric: tabular-nums;
             }
+            .ring[data-digits="3"] span { font-size: 0.84rem; letter-spacing: -0.02em; }
+            .ring.is-low .ring-progress { stroke: var(--danger); }
+            .ring.is-low span { color: var(--danger); }
 
             .board-wrapper {
                 flex: 1 1 0;
@@ -149,7 +176,7 @@
                 gap: 6px 8px;
                 text-align: center;
                 color: var(--clay-soft);
-                font-size: 0.8rem;
+                font-size: 0.78rem;
                 font-weight: 600;
                 line-height: 1.3;
             }
@@ -286,7 +313,7 @@
                 background: var(--clay-veil);
                 backdrop-filter: blur(3px);
                 -webkit-backdrop-filter: blur(3px);
-                border-radius: 20px;
+                border-radius: 22px;
                 z-index: 6;
                 text-align: center;
                 padding: 18px;
@@ -294,11 +321,16 @@
             .pause-overlay.active {
                 display: grid;
             }
+            .pause-overlay[hidden] {
+                display: none !important;
+            }
             .pause-card {
                 display: grid;
                 gap: 10px;
                 justify-items: center;
+                width: 100%;
                 max-width: 260px;
+                min-width: 0;
                 padding: 20px;
                 border-radius: 22px;
                 background: var(--clay-card);

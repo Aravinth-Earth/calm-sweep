@@ -90,8 +90,14 @@
                 if (state.target) {
                     renderTarget();
                 }
-                if (els.targetRemaining) {
-                    els.targetRemaining.textContent = `${state.targetsRemaining} ${t.left}`;
+                if (els.targetCountUnit) {
+                    els.targetCountUnit.textContent = t.left;
+                }
+                if (els.targetCountStatus) {
+                    els.targetCountStatus.textContent = `${state.targetsRemaining} ${t.left}`;
+                }
+                if (state.target && typeof updateHUD === "function") {
+                    updateHUD();
                 }
                 if (typeof updateFlowBadge === "function") {
                     updateFlowBadge();

@@ -206,29 +206,36 @@
                     </section>
 
                     <section id="gameWrap" hidden class="screen game-wrap">
-                        <div class="game-top">
-                            <div class="game-target-shape">
-                                <div class="target-shape-box" id="targetShapeBox" data-color="yellow" role="img" aria-label="Target symbol" data-i18n-aria="targetSymbol">
-                                    <span id="targetShape" class="shape-big"></span>
+                        <header class="game-hud">
+                            <div class="game-meta">
+                                <span id="bonusChip" class="bonus-chip" hidden></span>
+                                <span id="levelChip" class="level-chip">Lv 1 · 3x3</span>
+                            </div>
+                            <div class="hud-strip" role="group" aria-label="Round status" data-i18n-aria="roundStatus">
+                                <div class="hud-lead">
+                                    <div class="target-shape-box" id="targetShapeBox" data-color="orange" role="img"
+                                         aria-label="Target symbol" title="Target symbol" data-i18n-aria="targetSymbol">
+                                        <span id="targetShape" class="shape-big"></span>
+                                    </div>
                                 </div>
-                                <div class="target-copy">
-                                    <span id="targetRemaining" class="target-count">0</span>
-                                    <span id="levelChip" class="level-chip">Lv 1 · 3x3</span>
+                                <span id="targetRemaining" class="target-count" aria-hidden="true">
+                                    <span id="targetCountNum" class="count-num">4</span><small id="targetCountUnit" class="count-unit" data-i18n="left">left</small>
+                                </span>
+                                <span id="targetCountStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true">4 left</span>
+                                <div class="game-timer">
+                                    <div class="ring" id="ring" role="timer" aria-live="off" aria-label="10 seconds left">
+                                        <svg viewBox="0 0 100 100" aria-hidden="true">
+                                            <circle class="ring-bg" cx="50" cy="50" r="42"/>
+                                            <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42"/>
+                                        </svg>
+                                        <span id="timeText" aria-hidden="true">60</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="game-timer">
-                                <div class="ring" id="ring">
-                                    <svg viewBox="0 0 100 100" aria-hidden="true">
-                                        <circle class="ring-bg" cx="50" cy="50" r="42"/>
-                                        <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42"/>
-                                    </svg>
-                                    <span id="timeText">60</span>
-                                </div>
-                            </div>
-                        </div>
+                        </header>
 
                         <div class="board-wrapper">
-                            <div id="board" class="game-board" role="grid" aria-label="Game board"></div>
+                            <div id="board" class="game-board" role="group" aria-label="Game board"></div>
                         </div>
 
                         <p class="game-note">
@@ -236,8 +243,8 @@
                             <span id="gameNoteText" data-i18n="gameNote">Breathe. One tile at a time.</span>
                         </p>
 
-                        <div class="game-actions">
-                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats" data-i18n-aria="stats">
+                        <div class="game-actions" role="group" aria-label="Game controls">
+                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats" aria-controls="statsBar" aria-expanded="false" data-i18n-aria="stats">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
                                 <span class="action-label" data-i18n="stats">Stats</span>
                             </button>
@@ -256,7 +263,7 @@
                             </button>
                         </div>
 
-                        <div id="statsBar" class="stats-bar" hidden>
+                        <div id="statsBar" class="stats-bar" hidden role="group" aria-label="Live stats" data-i18n-aria="liveStats">
                             <span><b>R</b> <span id="roundValue">1</span></span>
                             <span><b>S</b> <span id="scoreValue">0</span></span>
                             <span><b>H</b> <span id="hitsValue">0</span></span>
@@ -264,9 +271,9 @@
                             <span><b>L</b> <span id="remainingValue">0</span></span>
                         </div>
 
-                        <div id="pauseOverlay" class="pause-overlay" hidden>
+                        <div id="pauseOverlay" class="pause-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
                             <div class="pause-card">
-                                <h3 data-i18n="paused">Paused</h3>
+                                <h3 id="pauseTitle" data-i18n="paused">Paused</h3>
                                 <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
                                 <button id="resumeBtn" class="btn btn-primary" type="button">
                                     <span class="btn-label" data-i18n="resume">Resume</span>

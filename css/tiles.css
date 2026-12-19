@@ -95,6 +95,11 @@
                     0 3px 6px var(--clay-drop);
             }
 
+            .tile:focus-visible {
+                outline: 3px solid var(--clay-focus) !important;
+                outline-offset: -4px !important;
+            }
+
             .tile.correct {
                 animation: clayPop 280ms ease;
             }
