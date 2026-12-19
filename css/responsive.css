@@ -126,10 +126,10 @@
                 .ring span { font-size: 1rem; }
                 .ring[data-digits="3"] span { font-size: 0.78rem; }
                 .game-note { font-size: 0.72rem; line-height: 1.25; }
-                .pause-card.break-card { max-width: 268px; padding: 16px 14px 14px; }
-                .break-card .break-title { font-size: 1.16rem; }
-                .break-card .break-line { font-size: 0.84rem; }
-                .break-card .break-carry { font-size: 0.74rem; padding: 4px 10px; }
+                .pause-card.break-card { max-width: 100%; padding: 20px 16px 16px; }
+                .break-card .break-title { font-size: 1.35rem; }
+                .break-card .break-line { font-size: 0.9rem; }
+                .break-card .break-carry { font-size: 0.82rem; padding: 5px 11px; }
                 .action-label { font-size: 0.62rem; }
                 .action-btn { padding: 4px 2px; }
                 .stat-label { font-size: 0.64rem; letter-spacing: 0.08em; }
