@@ -24,7 +24,7 @@
 
             function renderBoard() {
                 els.board.innerHTML = "";
-                const { cols } = getBoardDimensions(state.sessionRound);
+                const { cols } = getBoardDimensions();
                 els.board.style.setProperty("--cols", cols);
                 els.board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
                 els.board.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
@@ -54,7 +54,7 @@
 
             function reportTapDrop(reason) {
                 if (typeof window.insights !== "function") return;
-                const { cols } = getBoardDimensions(state.sessionRound);
+                const { cols } = getBoardDimensions();
                 window.insights(
                     "calm:tap_drop",
                     `${reason}:${insightField(state.sessionRound, 99)}:${cols}`,
@@ -100,10 +100,14 @@
                 } else {
                     state.wrong += 1;
                     state.roundWrong += 1;
+                    state._maxRoundWrong = Math.max(
+                        state._maxRoundWrong || 0,
+                        state.roundWrong,
+                    );
                     state.flowStreak = 0;
                     updateFlowBadge();
                     if (typeof window.insights === "function") {
-                        const { cols } = getBoardDimensions(state.sessionRound);
+                        const { cols } = getBoardDimensions();
                         const idx = state.items.indexOf(item);
                         if (idx >= 0) {
                             const row = Math.floor(idx / cols) + 1;
@@ -137,31 +141,34 @@
             }
 
             function carriedTimeText(seconds) {
+                const shown = fmtSeconds1(seconds);
                 return state.language === "ta"
-                    ? `+${seconds} நொடி ${getLang().carriedNext}`
-                    : `+${seconds}s ${getLang().carriedNext}`;
+                    ? `+${shown} நொடி ${getLang().carriedNext}`
+                    : `+${shown}s ${getLang().carriedNext}`;
             }
 
             function updateGameNote() {
                 if (!els.gameNoteText) return;
                 const t = getLang();
-                const hint =
-                    state.sessionRound === 1 &&
-                    state.hits === 0 &&
-                    state.running &&
-                    !state._roundCleared;
-                const carried =
-                    state._roundCleared && state.bonusSeconds > 0
-                        ? ` ${carriedTimeText(state.bonusSeconds)}.`
-                        : "";
-                els.gameNoteText.textContent = state._roundCleared
-                    ? t.roundCleared + carried
-                    : hint
-                      ? t.firstHint
-                      : t.gameNote;
+                const cleared = !!state._roundCleared;
+                if (cleared) {
+                    // The break card carries the insights; the note behind it
+                    // only names the cleared level.
+                    els.gameNoteText.textContent = tpl(t.levelCleared, {
+                        level: state.sessionRound,
+                    });
+                } else {
+                    const hint =
+                        state.sessionRound === 1 &&
+                        state.hits === 0 &&
+                        state.running;
+                    els.gameNoteText.textContent = hint
+                        ? t.firstHint
+                        : t.gameNote;
+                }
                 const note = els.gameNoteText.closest(".game-note");
                 if (note) {
-                    note.classList.toggle("is-cleared", !!state._roundCleared);
+                    note.classList.toggle("is-cleared", cleared);
                 }
             }
 
@@ -188,8 +195,8 @@
                     els.bonusChip.hidden = !showBonus;
                     els.bonusChip.textContent = showBonus
                         ? state.language === "ta"
-                            ? `+${bonus} நொடி`
-                            : `+${bonus}s`
+                            ? `+${fmtSeconds1(bonus)} நொடி`
+                            : `+${fmtSeconds1(bonus)}s`
                         : "";
                     els.bonusChip.title = showBonus
                         ? carriedTimeText(bonus)
@@ -305,6 +312,16 @@
                 state.targetBias = 0;
                 state._roundCleared = false;
                 state.lastSession = null;
+                state.sessionStartedAt = Date.now();
+                state._pausedMs = 0;
+                state._pausedAt = 0;
+                state._roundPausedMs = 0;
+                state._playMs = 0;
+                state._timeSaved = 0;
+                state._bestLevelPace = null;
+                state._maxRoundWrong = 0;
+                state.awaitingNext = false;
+                if (typeof closeLevelBreak === "function") closeLevelBreak();
                 els.boardWrapper?.classList.remove("round-clear");
                 if (els.bonusChip) {
                     els.bonusChip.hidden = true;
