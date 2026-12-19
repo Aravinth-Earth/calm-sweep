@@ -6,6 +6,9 @@
     "directory": ".",
     "not_found_handling": "404-page"
   },
+  "build": {
+    "command": "node scripts/build-version.mjs"
+  },
   "routes": [
     { "pattern": "calm.332321.xyz", "custom_domain": true }
   ],

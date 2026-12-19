@@ -47,6 +47,7 @@
                 .howto .subtle {
                     font-size: 0.88rem;
                 }
+                .grid-buttons .chip,
                 .difficulty-buttons .chip,
                 .lang-buttons .chip,
                 .mode-buttons .chip {

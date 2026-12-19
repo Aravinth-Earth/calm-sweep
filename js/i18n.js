@@ -16,6 +16,7 @@
                 } catch (_) {}
                 return {
                     difficulty: "easy",
+                    grid: DEFAULT_GRID,
                     mode: "color",
                     language: inferLanguage(),
                 };
@@ -29,6 +30,7 @@
                         PREFS_KEY,
                         JSON.stringify({
                             difficulty: state.difficulty,
+                            grid: state.grid,
                             mode: state.mode,
                             language: state.language,
                         }),
@@ -37,6 +39,15 @@
                     if (typeof window.insights === "function")
                         window.insights("calm:save_failed", "prefs");
                 }
+            }
+
+            function syncGridButtons() {
+                const buttons = els.gridButtons?.querySelectorAll("[data-grid]");
+                buttons?.forEach((btn) => {
+                    const active = Number(btn.dataset.grid) === state.grid;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
+                });
             }
 
             function syncModeButtons() {
@@ -83,6 +94,7 @@
                         node.setAttribute("aria-label", t[key]);
                     }
                 });
+                syncGridButtons();
                 syncDifficultyButtons();
                 syncLanguageButtons();
                 syncModeButtons();

@@ -29,6 +29,7 @@
                         "calm:quit",
                         `restart:${state.sessionRound}`,
                     );
+                reportGameEnd("restart");
                 startSession();
             });
             els.playAgainBtn.addEventListener("click", () => {
@@ -45,6 +46,7 @@
                         "calm:quit",
                         `home:${state.sessionRound}`,
                     );
+                if (!state.ended) reportGameEnd("home");
                 clearTimer();
                 clearAdvance();
                 state.running = false;
@@ -61,6 +63,7 @@
                         "calm:quit",
                         `home:${state.sessionRound}`,
                     );
+                if (!state.ended) reportGameEnd("home");
                 clearTimer();
                 clearAdvance();
                 state.running = false;
@@ -102,6 +105,19 @@
                 }, 1600);
             });
             els.statsBackBtn.addEventListener("click", () => showScreen("home"));
+            els.gridButtons
+                ?.querySelectorAll("[data-grid]")
+                .forEach((button) => {
+                    button.addEventListener("click", () => {
+                        state.grid = validGrid(button.dataset.grid);
+                        savePrefs();
+                        syncGridButtons();
+                        if (state.target && !state.running) {
+                            state.target = chooseTarget();
+                            renderTarget();
+                        }
+                    });
+                });
             els.difficultyButtons
                 ?.querySelectorAll("[data-difficulty]")
                 .forEach((button) => {
@@ -160,9 +176,30 @@
                     );
             }
 
-            window.addEventListener("pagehide", () =>
-                reportSessionClose("pagehide"),
-            );
+            window.addEventListener("pagehide", () => {
+                reportSessionClose("pagehide");
+                reportGameEnd("pagehide");
+            });
+            // A bfcache restore revives a game whose terminal pagehide was
+            // already reported. Close it cleanly instead of leaving a running
+            // round without a game id.
+            window.addEventListener("pageshow", (event) => {
+                if (!event.persisted) return;
+                if (!state.running && !state.gameId) return;
+                clearTimer();
+                clearAdvance();
+                state.running = false;
+                state.ended = true;
+                state.paused = false;
+                state.bonusSeconds = 0;
+                state.gameId = null;
+                try {
+                    window.__insightsGameId = "";
+                } catch (_) {}
+                els.statsBar.hidden = true;
+                els.pauseOverlay.hidden = true;
+                showScreen("home");
+            });
             document.addEventListener("visibilitychange", () => {
                 if (document.hidden) reportSessionClose("hidden");
             });
@@ -171,9 +208,11 @@
             state.difficulty = prefs.difficulty === "medium" || prefs.difficulty === "hard" || prefs.difficulty === "extraHard"
                 ? prefs.difficulty
                 : "easy";
+            state.grid = validGrid(prefs.grid);
             state.mode = prefs.mode === "shape" ? "shape" : "color";
             state.language = prefs.language === "ta" ? "ta" : inferLanguage();
             applyLanguage();
+            syncGridButtons();
             syncDifficultyButtons();
             syncLanguageButtons();
             syncModeButtons();

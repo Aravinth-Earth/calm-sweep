@@ -44,6 +44,7 @@
                 margin-top: 2px;
             }
 
+            .grid-row,
             .difficulty-row,
             .lang-row,
             .mode-row {
@@ -62,6 +63,7 @@
                 text-transform: uppercase;
             }
 
+            .grid-buttons,
             .difficulty-buttons,
             .lang-buttons,
             .mode-buttons {
@@ -70,6 +72,7 @@
                 gap: 8px;
             }
 
+            .grid-buttons .chip,
             .difficulty-buttons .chip,
             .lang-buttons .chip,
             .mode-buttons .chip {
@@ -83,6 +86,7 @@
                 font-weight: 600;
                 box-shadow: none;
             }
+            .grid-buttons .chip:hover,
             .difficulty-buttons .chip:hover,
             .lang-buttons .chip:hover,
             .mode-buttons .chip:hover {
@@ -90,6 +94,7 @@
                 color: var(--clay-ink);
                 background: var(--clay-chip);
             }
+            .grid-buttons .chip.active,
             .difficulty-buttons .chip.active,
             .lang-buttons .chip.active,
             .mode-buttons .chip.active {

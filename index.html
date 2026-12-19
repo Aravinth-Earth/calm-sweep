@@ -150,6 +150,16 @@
                             </div>
 
                             <div class="settings">
+                                <div class="grid-row">
+                                    <span class="stat-label" id="gridLabel" data-i18n="boardSize">Board size</span>
+                                    <div class="grid-buttons" id="gridButtons" role="group" aria-labelledby="gridLabel">
+                                        <button class="chip grid-btn active" data-grid="3" data-e="calm:grid-3" type="button" aria-pressed="true">3×3</button>
+                                        <button class="chip grid-btn" data-grid="4" data-e="calm:grid-4" type="button" aria-pressed="false">4×4</button>
+                                        <button class="chip grid-btn" data-grid="5" data-e="calm:grid-5" type="button" aria-pressed="false">5×5</button>
+                                        <button class="chip grid-btn" data-grid="6" data-e="calm:grid-6" type="button" aria-pressed="false">6×6</button>
+                                        <button class="chip grid-btn" data-grid="7" data-e="calm:grid-7" type="button" aria-pressed="false">7×7</button>
+                                    </div>
+                                </div>
                                 <div class="difficulty-row">
                                     <span class="stat-label" id="difficultyLabel" data-i18n="difficulty">Difficulty</span>
                                     <div class="difficulty-buttons" id="difficultyButtons" role="group" aria-labelledby="difficultyLabel">
@@ -324,7 +334,9 @@
             </main>
         </div>
         
+        <script src="js/version.js"></script>
         <script src="js/data.js"></script>
+        <script src="js/difficulty.js"></script>
         <script src="js/state.js"></script>
         <script src="js/audio.js"></script>
         <script src="js/ui.js"></script>
