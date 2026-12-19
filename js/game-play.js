@@ -48,6 +48,35 @@
                 updateHUD();
             }
 
+            function reportTapDrop(reason) {
+                if (typeof window.insights !== "function") return;
+                const { cols } = getBoardDimensions(state.sessionRound);
+                window.insights(
+                    "calm:tap_drop",
+                    `${reason}:${insightField(state.sessionRound, 99)}:${cols}`,
+                );
+            }
+
+            // One entry point for pointer presses and keyboard activation.
+            function onBoardPress(tile) {
+                if (!state.running || state.ended || state.paused) {
+                    // Presses during the 850ms round-clear transition are real
+                    // taps that the game cannot use yet.
+                    if (state._roundCleared) reportTapDrop("late");
+                    return;
+                }
+                if (!tile) {
+                    reportTapDrop("miss");
+                    return;
+                }
+                const item = state.itemMap.get(tile.dataset.id);
+                if (!item || item.done) {
+                    reportTapDrop("done");
+                    return;
+                }
+                handleTileClick(tile.dataset.id, tile);
+            }
+
             function handleTileClick(id, tileEl) {
                 if (!state.running || state.ended || state.paused) return;
 
@@ -124,7 +153,9 @@
 
             function updateHUD() {
                 const remaining = state.targetsRemaining;
-                els.roundValue.textContent = formatLevelChip(state.sessionRound);
+                const levelText = formatLevelChip(state.sessionRound);
+                els.roundValue.textContent = levelText;
+                if (els.levelChip) els.levelChip.textContent = levelText;
                 els.scoreValue.textContent = state.score;
                 els.hitsValue.textContent = state.hits;
                 els.wrongValue.textContent = state.wrong;

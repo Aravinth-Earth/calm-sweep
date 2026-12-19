@@ -76,6 +76,14 @@
                 text-align: left;
                 white-space: nowrap;
             }
+            .level-chip {
+                font-size: 0.68rem;
+                font-weight: 700;
+                line-height: 1.1;
+                color: var(--clay-soft);
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
 
             .game-timer {
                 flex-shrink: 0;
