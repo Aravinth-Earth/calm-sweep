@@ -132,6 +132,12 @@
                 }
             }
 
+            function carriedTimeText(seconds) {
+                return state.language === "ta"
+                    ? `+${seconds} நொடி ${getLang().carriedNext}`
+                    : `+${seconds}s ${getLang().carriedNext}`;
+            }
+
             function updateGameNote() {
                 if (!els.gameNoteText) return;
                 const t = getLang();
@@ -140,8 +146,12 @@
                     state.hits === 0 &&
                     state.running &&
                     !state._roundCleared;
+                const carried =
+                    state._roundCleared && state.bonusSeconds > 0
+                        ? ` ${carriedTimeText(state.bonusSeconds)}.`
+                        : "";
                 els.gameNoteText.textContent = state._roundCleared
-                    ? t.roundCleared
+                    ? t.roundCleared + carried
                     : hint
                       ? t.firstHint
                       : t.gameNote;
@@ -156,6 +166,20 @@
                 const levelText = formatLevelChip(state.sessionRound);
                 els.roundValue.textContent = levelText;
                 if (els.levelChip) els.levelChip.textContent = levelText;
+                if (els.bonusChip) {
+                    const b = state._roundBonus || 0;
+                    els.bonusChip.hidden = !b;
+                    els.bonusChip.textContent = b
+                        ? state.language === "ta"
+                            ? `+${b} நொடி`
+                            : `+${b}s`
+                        : "";
+                    els.bonusChip.title = b ? carriedTimeText(b) : "";
+                    els.bonusChip.setAttribute(
+                        "aria-label",
+                        b ? carriedTimeText(b) : "",
+                    );
+                }
                 els.scoreValue.textContent = state.score;
                 els.hitsValue.textContent = state.hits;
                 els.wrongValue.textContent = state.wrong;

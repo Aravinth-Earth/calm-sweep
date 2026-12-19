@@ -16,12 +16,14 @@
                 showScreen("game");
                 state.gridCap = computeGridCap();
                 buildItems();
+                const carriedBonus = Math.max(0, state.bonusSeconds || 0);
                 state.roundDuration = computeRoundDuration(
                     state.targetCount,
                     state.sessionRound,
                     difficulty,
-                    state.bonusSeconds,
+                    carriedBonus,
                 );
+                state._roundBonus = carriedBonus;
                 state.bonusSeconds = 0;
                 state.timeLeft = state.roundDuration;
                 const started = performance.now();

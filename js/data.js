@@ -62,6 +62,7 @@
                     backHome: "Back to home",
                     currentTarget: "Current target",
                     targetSymbol: "Target symbol",
+                    targetWord: "Target",
                     secondsLeft: "seconds left",
                     liveStats: "Live stats",
                     stats: "Stats",
@@ -84,6 +85,7 @@
                     gameNote: "Breathe. One tile at a time.",
                     firstHint: "Find the tiles that match the target above.",
                     roundCleared: "Round cleared — nicely done.",
+                    carriedNext: "carried to next level",
                     flow: "Flow",
                     bestFlow: "Best flow",
                     legendColor:
@@ -149,6 +151,7 @@
                     backHome: "முகப்புக்கு",
                     currentTarget: "தற்போதைய இலக்கு",
                     targetSymbol: "இலக்கு குறியீடு",
+                    targetWord: "இலக்கு",
                     secondsLeft: "விநாடிகள் மீதம்",
                     liveStats: "நேரடி புள்ளிவிவரங்கள்",
                     stats: "புள்ளிவிவரங்கள்",
@@ -171,6 +174,7 @@
                     gameNote: "மூச்சை நிதானமாக விட்டு, ஒரு ஓடு ஒன்றாக.",
                     firstHint: "மேலே உள்ள இலக்குடன் பொருந்தும் ஓடுகளைக் கண்டுபிடியுங்கள்.",
                     roundCleared: "சுற்று முடிந்தது — நன்றாகச் செய்தீர்கள்.",
+                    carriedNext: "அடுத்த நிலைக்குச் சேர்க்கப்பட்டது",
                     flow: "ஃப்ளோ",
                     bestFlow: "சிறந்த ஃப்ளோ",
                     legendColor:

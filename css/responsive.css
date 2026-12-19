@@ -21,11 +21,11 @@
                     width: auto;
                 }
                 .ring {
-                    width: 46px;
-                    height: 46px;
+                    width: 56px;
+                    height: 56px;
                 }
                 .ring span {
-                    font-size: 0.74rem;
+                    font-size: 0.9rem;
                 }
                 .btn {
                     min-width: 0;
@@ -123,13 +123,25 @@
                 .game-wrap.active {
                     display: grid;
                     grid-template-columns: minmax(0, 1fr) 136px;
-                    grid-template-rows: auto 1fr;
+                    grid-template-rows: auto auto 1fr;
                     grid-template-areas:
+                        "board meta"
                         "board top"
                         "board actions";
                     align-items: center;
                     gap: 6px;
                     padding: 0;
+                }
+                .game-meta {
+                    grid-area: meta;
+                    align-self: end;
+                    justify-content: center;
+                    gap: 4px;
+                }
+                .level-chip,
+                .bonus-chip {
+                    font-size: 0.6rem;
+                    padding: 1px 7px;
                 }
                 .game-note {
                     display: none;
@@ -142,7 +154,7 @@
                 }
                 .game-top {
                     grid-area: top;
-                    align-self: end;
+                    align-self: center;
                     flex-direction: column;
                     justify-content: center;
                     gap: 6px;
@@ -150,28 +162,33 @@
                 }
                 .game-target-shape {
                     justify-content: center;
+                    gap: 8px;
                 }
                 .target-shape-box {
-                    width: 44px;
-                    height: 44px;
+                    width: 46px;
+                    height: 46px;
                     border-radius: 14px;
+                    outline-offset: 2px;
                 }
                 .target-copy {
                     align-items: center;
                 }
+                .hud-cap {
+                    font-size: 0.55rem;
+                }
                 .target-count {
-                    font-size: 1.05rem;
+                    font-size: 1.1rem;
                 }
                 .shape-big {
-                    width: 52%;
-                    height: 52%;
+                    width: 56%;
+                    height: 56%;
                 }
                 .ring {
-                    width: 38px;
-                    height: 38px;
+                    width: 46px;
+                    height: 46px;
                 }
                 .ring span {
-                    font-size: 0.68rem;
+                    font-size: 0.82rem;
                 }
                 .game-actions {
                     grid-area: actions;

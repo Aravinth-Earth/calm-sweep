@@ -16,11 +16,48 @@
                 gap: 8px;
             }
 
+            /* Quiet metadata row: level and grid size stay apart from the
+               three things read mid-round — target, targets left, time. */
+            .game-meta {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                flex-shrink: 0;
+                min-height: 20px;
+            }
+            .level-chip,
+            .bonus-chip {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 9px;
+                border-radius: 999px;
+                font-size: 0.68rem;
+                line-height: 1.3;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+            .level-chip {
+                font-weight: 700;
+                color: var(--clay-soft);
+                background: var(--clay-chip);
+                border: 1px solid var(--clay-card-edge);
+            }
+            .bonus-chip {
+                font-weight: 800;
+                color: var(--clay-timer);
+                background: var(--clay-track);
+                border: 1px solid var(--clay-ring-track);
+            }
+            .bonus-chip[hidden] {
+                display: none !important;
+            }
+
             .game-top {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 10px;
+                gap: 12px;
                 flex-shrink: 0;
                 padding: 0;
             }
@@ -28,20 +65,22 @@
             .game-target-shape {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 12px;
                 min-width: 0;
             }
 
             .target-shape-box {
-                width: 52px;
-                height: 52px;
-                border-radius: 16px;
+                width: 62px;
+                height: 62px;
+                border-radius: 18px;
                 display: grid;
                 place-items: center;
                 flex-shrink: 0;
                 background: var(--tile-bg, var(--clay-neutral));
                 color: var(--clay-shape);
                 transition: background-color 200ms ease;
+                outline: 2px solid var(--clay-target-ring);
+                outline-offset: 3px;
                 box-shadow:
                     inset 0 2px 1px var(--clay-hi),
                     inset 0 -4px 2px var(--clay-lo),
@@ -50,8 +89,8 @@
             }
 
             .shape-big {
-                width: 56%;
-                height: 56%;
+                width: 60%;
+                height: 60%;
                 display: grid;
                 place-items: center;
             }
@@ -64,25 +103,26 @@
             .target-copy {
                 display: flex;
                 flex-direction: column;
-                gap: 2px;
+                gap: 3px;
                 min-width: 0;
             }
+            .hud-cap {
+                font-size: 0.62rem;
+                font-weight: 800;
+                line-height: 1;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--clay-soft);
+                white-space: nowrap;
+            }
             .target-count {
-                font-size: 1.32rem;
+                font-size: 1.65rem;
                 font-weight: 800;
                 color: var(--clay-ink);
                 line-height: 1.05;
                 letter-spacing: -0.02em;
                 text-align: left;
                 white-space: nowrap;
-            }
-            .level-chip {
-                font-size: 0.68rem;
-                font-weight: 700;
-                line-height: 1.1;
-                color: var(--clay-soft);
-                white-space: nowrap;
-                font-variant-numeric: tabular-nums;
             }
 
             .game-timer {
@@ -93,8 +133,8 @@
 
             .ring {
                 --p: 1;
-                width: 48px;
-                height: 48px;
+                width: 62px;
+                height: 62px;
                 position: relative;
                 display: grid;
                 place-items: center;
@@ -122,7 +162,7 @@
                 position: relative;
                 z-index: 1;
                 color: var(--clay-ink);
-                font-size: 0.78rem;
+                font-size: 0.98rem;
                 font-weight: 800;
                 font-variant-numeric: tabular-nums;
             }
