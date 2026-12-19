@@ -85,6 +85,9 @@
                 if (els.targetRemaining) {
                     els.targetRemaining.textContent = `${state.targetsRemaining} ${t.left}`;
                 }
+                if (typeof updateFlowBadge === "function") {
+                    updateFlowBadge();
+                }
             }
 
             function setLanguage(language) {

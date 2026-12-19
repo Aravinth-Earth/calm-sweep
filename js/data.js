@@ -4,10 +4,30 @@
             const RING_RADIUS = 42;
             const CIRC = 2 * Math.PI * RING_RADIUS;
             const DIFFICULTIES = {
-                easy: { label: "Easy", baseTime: 11 },
-                medium: { label: "Medium", baseTime: 9 },
-                hard: { label: "Hard", baseTime: 7 },
-                extraHard: { label: "Extra hard", baseTime: 5 },
+                easy: {
+                    label: "Easy",
+                    secondsPerTarget: 2.4,
+                    minTime: 6,
+                    bonusCap: 2,
+                },
+                medium: {
+                    label: "Medium",
+                    secondsPerTarget: 1.95,
+                    minTime: 5,
+                    bonusCap: 2,
+                },
+                hard: {
+                    label: "Hard",
+                    secondsPerTarget: 1.55,
+                    minTime: 5,
+                    bonusCap: 2,
+                },
+                extraHard: {
+                    label: "Extra hard",
+                    secondsPerTarget: 1.15,
+                    minTime: 4,
+                    bonusCap: 2,
+                },
             };
             const LANGUAGES = {
                 en: {
@@ -62,6 +82,7 @@
                     cleared: "Round cleared",
                     left: "left",
                     gameNote: "No rush — take your time.",
+                    flow: "Flow",
                     roundsLeft: "rounds",
                     completed: "Completed",
                     timeExpired: "Time expired",
@@ -136,6 +157,7 @@
                     cleared: "சுற்று முடிந்தது",
                     left: "மீதம்",
                     gameNote: "அவசரம் இல்லை — உங்கள் நேரத்தில் எடுத்துக்கொள்ளுங்கள்.",
+                    flow: "ஃப்ளோ",
                     roundsLeft: "சுற்றுகள்",
                     completed: "முடிந்தது",
                     timeExpired: "நேரம் முடிந்தது",

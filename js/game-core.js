@@ -51,17 +51,113 @@
                 return `Lv ${level} · ${cols}x${cols}`;
             }
 
+            function difficultyCode(difficulty) {
+                return (
+                    {
+                        easy: "e",
+                        medium: "m",
+                        hard: "h",
+                        extraHard: "x",
+                    }[difficulty] || "e"
+                );
+            }
+
+            function progress(level, start, span) {
+                return Math.max(0, Math.min(1, (level - start) / span));
+            }
+
+            // Target count: unchanged while the grid unlocks; after 7x7 is
+            // reached, density ramps from ~27% to ~38% (13 to 19 targets on
+            // 49 tiles) in a narrow ±1 band so rounds stay comparable.
+            function getTargetRange(total, level) {
+                if (level < 21) {
+                    const minTargets = Math.max(4, Math.floor(total * 0.22));
+                    const maxTargets = Math.max(
+                        minTargets + 1,
+                        Math.floor(total * 0.34),
+                    );
+                    return { min: minTargets, max: maxTargets };
+                }
+                const p = progress(level, 21, 29);
+                const center = Math.round(total * (0.27 + 0.11 * p));
+                return {
+                    min: Math.max(4, center - 1),
+                    max: Math.min(total - 1, center + 1),
+                };
+            }
+
+            // Extra chance a colour+shape distractor is biased to share
+            // exactly one feature with the target. Starts after the first two
+            // grid steps; including the natural overlap that lands near 55%
+            // of distractors sharing one feature by level 50.
+            function getNearMissShare(level) {
+                return 0.4 * progress(level, 11, 39);
+            }
+
+            function getSecondsPerTarget(level, difficulty) {
+                const p = progress(level, 21, 29);
+                return Math.max(0.8, difficulty.secondsPerTarget * (1 - 0.18 * p));
+            }
+
+            function computeRoundDuration(
+                targetCount,
+                level,
+                difficulty,
+                bonusSeconds = 0,
+            ) {
+                const base = Math.max(
+                    difficulty.minTime,
+                    targetCount * getSecondsPerTarget(level, difficulty),
+                );
+                const bonus = Math.min(
+                    Math.max(0, bonusSeconds || 0),
+                    Math.max(0, difficulty.bonusCap || 0),
+                );
+                return Math.round((base + bonus) * 10) / 10;
+            }
+
+            function getFlowTier() {
+                return Math.min(2, Math.floor(state.flowStreak / 3));
+            }
+
+            // Gentle, bounded adaptation: three clean rounds add a target,
+            // six add two; two or more wrong taps in a cleared round ease the
+            // next round by one. Any wrong tap restarts the clean streak.
+            function getAdaptiveTargetBias() {
+                if (state.flowStreak >= 6) return 2;
+                if (state.flowStreak >= 3) return 1;
+                if (state.lastRoundWrong >= 2) return -1;
+                return 0;
+            }
+
+            function getRoundTargetCount(total, level) {
+                const range = getTargetRange(total, level);
+                const bias = getAdaptiveTargetBias();
+                state.targetBias = bias;
+                const count = randomInt(range.min, range.max) + bias;
+                return Math.max(4, Math.min(total - 2, count));
+            }
+
+            function updateFlowBadge() {
+                if (!els.flowBadge) return;
+                if (state.flowStreak > 0) {
+                    els.flowBadge.hidden = false;
+                    els.flowBadge.textContent = `${getLang().flow} ×${Math.min(state.flowStreak, 9)}`;
+                } else {
+                    els.flowBadge.hidden = true;
+                    els.flowBadge.textContent = "";
+                }
+            }
+
             function buildItems() {
                 const { total } = getBoardDimensions(state.sessionRound);
                 const items = [];
                 state.target = chooseTarget();
 
-                const minTargets = Math.max(4, Math.floor(total * 0.22));
-                const maxTargets = Math.max(
-                    minTargets + 1,
-                    Math.floor(total * 0.34),
+                const targetCount = getRoundTargetCount(
+                    total,
+                    state.sessionRound,
                 );
-                const targetCount = randomInt(minTargets, maxTargets);
                 state.targetCount = targetCount;
 
                 if (isShapeMode()) {
@@ -103,15 +199,53 @@
                         });
                     }
 
+                    const nearMiss = getNearMissShare(state.sessionRound);
                     while (items.length < total) {
-                        const color =
-                            COLORS[Math.floor(Math.random() * COLORS.length)];
-                        const shape =
-                            SHAPES[Math.floor(Math.random() * SHAPES.length)];
-                        const isTarget =
-                            color.name === state.target.color.name &&
-                            shape.name === state.target.shape.name;
-                        if (isTarget) continue;
+                        let color;
+                        let shape;
+                        if (Math.random() < nearMiss) {
+                            if (Math.random() < 0.5) {
+                                color = state.target.color;
+                                do {
+                                    shape =
+                                        SHAPES[
+                                            Math.floor(
+                                                Math.random() * SHAPES.length,
+                                            )
+                                        ];
+                                } while (
+                                    shape.name === state.target.shape.name
+                                );
+                            } else {
+                                shape = state.target.shape;
+                                do {
+                                    color =
+                                        COLORS[
+                                            Math.floor(
+                                                Math.random() * COLORS.length,
+                                            )
+                                        ];
+                                } while (
+                                    color.name === state.target.color.name
+                                );
+                            }
+                        } else {
+                            do {
+                                color =
+                                    COLORS[
+                                        Math.floor(
+                                            Math.random() * COLORS.length,
+                                        )
+                                    ];
+                                shape =
+                                    SHAPES[
+                                        Math.floor(Math.random() * SHAPES.length)
+                                    ];
+                            } while (
+                                color.name === state.target.color.name &&
+                                shape.name === state.target.shape.name
+                            );
+                        }
 
                         items.push({
                             id: cryptoRandomId(),
