@@ -53,6 +53,13 @@
                 return `${label} ${level} · ${cols}x${cols}`;
             }
 
+            function levelAriaText(level) {
+                const { cols } = getBoardDimensions(level);
+                return state.language === "ta"
+                    ? `${getLang().level} ${level}, ${cols} × ${cols}`
+                    : `Level ${level}, ${cols} by ${cols}`;
+            }
+
             function difficultyCode(difficulty) {
                 return (
                     {

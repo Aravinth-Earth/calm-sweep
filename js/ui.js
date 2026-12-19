@@ -1,5 +1,9 @@
             function toggleStatsBar() {
                 els.statsBar.hidden = !els.statsBar.hidden;
+                els.statsToggleBtn.setAttribute(
+                    "aria-expanded",
+                    String(!els.statsBar.hidden),
+                );
             }
 
             function setPaused(paused) {
@@ -24,9 +28,20 @@
                     clearTimer();
                     els.pauseOverlay.hidden = false;
                     els.pauseOverlay.classList.add("active");
+                    els.resumeBtn?.focus();
                 } else {
+                    const focusWasInside = els.pauseOverlay.contains(
+                        document.activeElement,
+                    );
                     els.pauseOverlay.hidden = true;
                     els.pauseOverlay.classList.remove("active");
+                    if (
+                        focusWasInside ||
+                        document.activeElement === document.body ||
+                        !document.activeElement
+                    ) {
+                        els.pauseBtn?.focus();
+                    }
                     state.startedAt =
                         performance.now() -
                         (state.roundDuration - state.timeLeft) * 1000;

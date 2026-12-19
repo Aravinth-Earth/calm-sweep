@@ -4,6 +4,11 @@
                     ? "neutral"
                     : color.name;
                 renderMiniShape(els.targetShape, shape, null);
+                const label = isShapeMode()
+                    ? `${getLang().targetSymbol}: ${shapeName(shape)}`
+                    : `${getLang().targetSymbol}: ${colorName(color)} ${shapeName(shape)}`;
+                els.targetShapeBox.setAttribute("aria-label", label);
+                els.targetShapeBox.title = label;
             }
 
             function syncDifficultyButtons() {
@@ -29,7 +34,6 @@
                     const button = document.createElement("button");
                     button.type = "button";
                     button.className = "tile";
-                    button.setAttribute("role", "gridcell");
                     button.setAttribute(
                         "aria-label",
                         isShapeMode()
@@ -132,6 +136,12 @@
                 }
             }
 
+            function carriedTimeText(seconds) {
+                return state.language === "ta"
+                    ? `+${seconds} நொடி ${getLang().carriedNext}`
+                    : `+${seconds}s ${getLang().carriedNext}`;
+            }
+
             function updateGameNote() {
                 if (!els.gameNoteText) return;
                 const t = getLang();
@@ -140,8 +150,12 @@
                     state.hits === 0 &&
                     state.running &&
                     !state._roundCleared;
+                const carried =
+                    state._roundCleared && state.bonusSeconds > 0
+                        ? ` ${carriedTimeText(state.bonusSeconds)}.`
+                        : "";
                 els.gameNoteText.textContent = state._roundCleared
-                    ? t.roundCleared
+                    ? t.roundCleared + carried
                     : hint
                       ? t.firstHint
                       : t.gameNote;
@@ -151,17 +165,63 @@
                 }
             }
 
+            function timerSecondsLabel(seconds) {
+                return seconds === 1
+                    ? `${seconds} ${getLang().secondLeft}`
+                    : `${seconds} ${getLang().secondsLeft}`;
+            }
+
             function updateHUD() {
                 const remaining = state.targetsRemaining;
                 const levelText = formatLevelChip(state.sessionRound);
                 els.roundValue.textContent = levelText;
-                if (els.levelChip) els.levelChip.textContent = levelText;
+                if (els.levelChip) {
+                    els.levelChip.textContent = levelText;
+                    els.levelChip.setAttribute(
+                        "aria-label",
+                        levelAriaText(state.sessionRound),
+                    );
+                }
+                const bonus = state._roundBonus || 0;
+                const showBonus = bonus > 0 && !state._roundCleared;
+                if (els.bonusChip) {
+                    els.bonusChip.hidden = !showBonus;
+                    els.bonusChip.textContent = showBonus
+                        ? state.language === "ta"
+                            ? `+${bonus} நொடி`
+                            : `+${bonus}s`
+                        : "";
+                    els.bonusChip.title = showBonus
+                        ? carriedTimeText(bonus)
+                        : "";
+                    els.bonusChip.setAttribute(
+                        "aria-label",
+                        showBonus ? carriedTimeText(bonus) : "",
+                    );
+                }
                 els.scoreValue.textContent = state.score;
                 els.hitsValue.textContent = state.hits;
                 els.wrongValue.textContent = state.wrong;
                 els.remainingValue.textContent = remaining;
-                els.targetRemaining.textContent = `${remaining} ${getLang().left}`;
-                els.timeText.textContent = Math.ceil(state.timeLeft);
+                if (els.targetCountNum) {
+                    els.targetCountNum.textContent = remaining;
+                }
+                if (els.targetCountUnit) {
+                    els.targetCountUnit.textContent = getLang().left;
+                }
+                if (els.targetCountStatus) {
+                    els.targetCountStatus.textContent = `${remaining} ${getLang().left}`;
+                }
+                const shown = Math.ceil(state.timeLeft);
+                els.timeText.textContent = shown;
+                if (els.ring) {
+                    els.ring.dataset.digits = String(String(shown).length);
+                    els.ring.classList.toggle("is-low", state.timeLeft <= 9);
+                    els.ring.setAttribute(
+                        "aria-label",
+                        timerSecondsLabel(shown),
+                    );
+                }
                 const p = Math.max(0, state.timeLeft / state.roundDuration);
                 els.ringProgress.style.strokeDasharray = CIRC;
                 els.ringProgress.style.strokeDashoffset = CIRC * (1 - p);
@@ -200,6 +260,7 @@
                 state.hits = 0;
                 state.wrong = 0;
                 state.bonusSeconds = 0;
+                state._roundBonus = 0;
                 state.roundWrong = 0;
                 state.flowStreak = 0;
                 state.bestFlowStreak = 0;
@@ -208,6 +269,12 @@
                 state._roundCleared = false;
                 state.lastSession = null;
                 els.boardWrapper?.classList.remove("round-clear");
+                if (els.bonusChip) {
+                    els.bonusChip.hidden = true;
+                    els.bonusChip.textContent = "";
+                    els.bonusChip.title = "";
+                    els.bonusChip.setAttribute("aria-label", "");
+                }
                 updateFlowBadge();
                 state._sessionCloseSent = false;
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };

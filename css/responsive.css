@@ -20,13 +20,6 @@
                     flex: 1 1 calc(50% - 4px);
                     width: auto;
                 }
-                .ring {
-                    width: 46px;
-                    height: 46px;
-                }
-                .ring span {
-                    font-size: 0.74rem;
-                }
                 .btn {
                     min-width: 0;
                     padding: 0 14px;
@@ -102,77 +95,84 @@
                 }
             }
 
-            /* Short landscape viewports (phones on their side): use the width
-               for the HUD and controls beside the board, and give the board
-               the full height so the whole grid still fits. */
+            /* In-game masthead stays compact at every size (intro/chips
+               hidden). This is what lets 768x1024 keep 7x7 tiles with the
+               taller HUD. */
+            .shell.in-game .topbar .intro,
+            .shell.in-game .topbar .chips { display: none; }
+            .shell.in-game .topbar h1 {
+                margin: 10px 0 4px;
+                font-size: clamp(1.65rem, 5vw, 2rem);
+            }
+            .shell.in-game .topbar .eyebrow {
+                padding: 6px 11px 6px 9px;
+                font-size: 0.62rem;
+            }
+
+            /* Narrow phones: 320 / 360 */
+            @media (max-width: 360px) {
+                .game-hud { gap: 4px; }
+                .hud-strip { padding: 8px 10px; gap: 10px; }
+                .target-shape-box { width: 56px; height: 56px; border-radius: 16px; }
+                .target-count { font-size: 1.5rem; }
+                .ring { width: 54px; height: 54px; }
+                .ring span { font-size: 1rem; }
+                .ring[data-digits="3"] span { font-size: 0.78rem; }
+                .game-note { font-size: 0.72rem; line-height: 1.25; }
+                .action-label { font-size: 0.62rem; }
+                .action-btn { padding: 4px 2px; }
+            }
+
+            /* Short portrait phones (320x568): collapse the in-game masthead
+               to just the sound control so the board keeps >=40px tiles even
+               with the 3-line Tamil round-clear note. Landscape hides the
+               topbar completely below. */
+            @media (max-height: 640px) {
+                .shell.in-game { gap: 8px; }
+                .shell.in-game .topbar .eyebrow,
+                .shell.in-game .topbar h1 { display: none; }
+                .shell.in-game .topbar-bar { justify-content: flex-end; }
+            }
+
+            /* Short landscape phones: board left, vertical HUD + actions rail right. */
             @media (max-height: 560px) {
-                .shell {
-                    width: min(100% - 1rem, 640px);
-                    gap: 8px;
-                }
-                .shell.in-game {
-                    gap: 0;
-                }
-                .shell.in-game .topbar {
-                    display: none;
-                }
-                .content {
-                    padding: 8px;
-                    border-radius: 18px;
-                }
+                .shell { width: min(100% - 1rem, 640px); gap: 8px; }
+                .shell.in-game { gap: 0; }
+                .shell.in-game .topbar { display: none; }
+                .content { padding: 8px; border-radius: 18px; }
                 .game-wrap.active {
                     display: grid;
-                    grid-template-columns: minmax(0, 1fr) 136px;
+                    grid-template-columns: minmax(0, 1fr) 152px;
                     grid-template-rows: auto 1fr;
                     grid-template-areas:
-                        "board top"
+                        "board hud"
                         "board actions";
                     align-items: center;
                     gap: 6px;
                     padding: 0;
                 }
-                .game-note {
-                    display: none;
-                }
-                .board-wrapper {
-                    grid-area: board;
-                    width: 100%;
-                    height: 100%;
-                    padding: 0;
-                }
-                .game-top {
-                    grid-area: top;
-                    align-self: end;
-                    flex-direction: column;
+                .board-wrapper { grid-area: board; width: 100%; height: 100%; padding: 0; }
+                .game-hud { grid-area: hud; align-self: end; gap: 6px; }
+                .game-meta { justify-content: space-between; flex-wrap: wrap; gap: 2px; min-height: 18px; }
+                .level-chip, .bonus-chip { font-size: 0.6rem; padding: 1px 7px; }
+                .hud-strip {
+                    display: grid;
+                    grid-template-columns: auto auto;
                     justify-content: center;
-                    gap: 6px;
-                    padding: 0;
-                }
-                .game-target-shape {
-                    justify-content: center;
-                }
-                .target-shape-box {
-                    width: 44px;
-                    height: 44px;
+                    align-items: center;
+                    gap: 6px 10px;
+                    padding: 8px 10px;
                     border-radius: 14px;
                 }
-                .target-copy {
-                    align-items: center;
-                }
-                .target-count {
-                    font-size: 1.05rem;
-                }
-                .shape-big {
-                    width: 52%;
-                    height: 52%;
-                }
-                .ring {
-                    width: 38px;
-                    height: 38px;
-                }
-                .ring span {
-                    font-size: 0.68rem;
-                }
+                .hud-lead { grid-column: 1; grid-row: 1; gap: 4px; }
+                .target-shape-box { width: 44px; height: 44px; border-radius: 14px; outline-offset: 2px; }
+                .shape-big { width: 56%; height: 56%; }
+                .game-timer { grid-column: 2; grid-row: 1; }
+                .ring { width: 44px; height: 44px; }
+                .ring span { font-size: 0.88rem; }
+                .ring[data-digits="3"] span { font-size: 0.7rem; }
+                .target-count { grid-column: 1 / -1; grid-row: 2; font-size: 1.15rem; }
+                .game-note { display: none; }
                 .game-actions {
                     grid-area: actions;
                     align-self: start;
@@ -182,21 +182,10 @@
                     padding: 4px;
                     border-radius: 14px;
                 }
-                .action-btn {
-                    min-height: 44px;
-                    padding: 4px 2px;
-                    border-radius: 10px;
-                }
-                .action-btn svg {
-                    width: 15px;
-                    height: 15px;
-                }
-                .action-label {
-                    font-size: 0.56rem;
-                }
-                .stats-bar {
-                    bottom: 4px;
-                }
+                .action-btn { min-height: 44px; padding: 4px 2px; border-radius: 10px; }
+                .action-btn svg { width: 15px; height: 15px; }
+                .action-label { font-size: 0.56rem; }
+                .stats-bar { bottom: 4px; }
             }
 
             @media (prefers-reduced-motion: reduce) {

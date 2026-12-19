@@ -10,18 +10,21 @@
                 els.boardWrapper?.classList.remove("round-clear");
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 els.statsBar.hidden = true;
+                els.statsToggleBtn?.setAttribute("aria-expanded", "false");
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
                 els.pauseBtn.setAttribute("aria-pressed", "false");
                 showScreen("game");
                 state.gridCap = computeGridCap();
                 buildItems();
+                const carriedBonus = Math.max(0, state.bonusSeconds || 0);
                 state.roundDuration = computeRoundDuration(
                     state.targetCount,
                     state.sessionRound,
                     difficulty,
-                    state.bonusSeconds,
+                    carriedBonus,
                 );
+                state._roundBonus = carriedBonus;
                 state.bonusSeconds = 0;
                 state.timeLeft = state.roundDuration;
                 const started = performance.now();
@@ -71,7 +74,16 @@
                 if (Math.abs(targetP - state._lastP) > 0.015 || now - state._lastHudUpdate > 250) {
                     state._lastP = targetP;
                     state._lastHudUpdate = now;
-                    els.timeText.textContent = Math.ceil(state.timeLeft);
+                    const shown = Math.ceil(state.timeLeft);
+                    els.timeText.textContent = shown;
+                    if (els.ring) {
+                        els.ring.dataset.digits = String(String(shown).length);
+                        els.ring.classList.toggle("is-low", state.timeLeft <= 9);
+                        els.ring.setAttribute(
+                            "aria-label",
+                            timerSecondsLabel(shown),
+                        );
+                    }
                     els.ringProgress.style.strokeDasharray = CIRC;
                     els.ringProgress.style.strokeDashoffset = CIRC * (1 - targetP);
                 }
@@ -298,6 +310,8 @@
                 next.classList.add("active");
                 if (screen !== "game") {
                     els.boardWrapper?.classList.remove("round-clear");
+                    els.statsBar.hidden = true;
+                    els.statsToggleBtn?.setAttribute("aria-expanded", "false");
                 }
                 const shell = document.querySelector(".shell");
                 shell?.classList.toggle("in-game", screen === "game");
