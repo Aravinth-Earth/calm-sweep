@@ -81,6 +81,53 @@
                 handleTileClick(tile.dataset.id, tile);
             }
 
+            // Shuffle the still-open tiles among their cells. Finished
+            // targets and their DOM nodes stay where they are; only open
+            // tiles change cells, so positional memory stops being enough
+            // once the level unlocks reshuffling.
+            function reshuffleRemainingTiles() {
+                const open = state.items.filter((item) => !item.done);
+                if (open.length < 2) return;
+                shuffle(open);
+                let next = 0;
+                state.items = state.items.map((item) =>
+                    item.done ? item : open[next++],
+                );
+                const byId = new Map();
+                els.board.querySelectorAll(".tile").forEach((el) => {
+                    byId.set(el.dataset.id, el);
+                });
+                const frag = document.createDocumentFragment();
+                state.items.forEach((item) => {
+                    const el = byId.get(item.id);
+                    if (el) frag.appendChild(el);
+                });
+                els.board.appendChild(frag);
+                els.boardWrapper?.classList.remove("tiles-moved");
+                requestAnimationFrame(() => {
+                    els.boardWrapper?.classList.add("tiles-moved");
+                });
+                setTimeout(
+                    () => els.boardWrapper?.classList.remove("tiles-moved"),
+                    280,
+                );
+                playTone(520, 0.02, "sine");
+            }
+
+            function maybeReshuffleAfterHit() {
+                const config = state.levelConfig;
+                if (!config || !(config.reshuffleEvery > 0)) return;
+                if (state.targetsRemaining <= 0) return;
+                if (rollReshuffle(config)) reshuffleRemainingTiles();
+            }
+
+            function maybeReshuffleAfterMiss() {
+                const config = state.levelConfig;
+                if (!config || !config.reshuffleOnWrong) return;
+                if (state.targetsRemaining <= 0) return;
+                if (rollReshuffle(config)) reshuffleRemainingTiles();
+            }
+
             function handleTileClick(id, tileEl) {
                 if (!state.running || state.ended || state.paused) return;
 
@@ -97,6 +144,7 @@
                     playTone(720, 0.03, "sine");
                     haptic(8);
                     recordCorrectGap();
+                    maybeReshuffleAfterHit();
                 } else {
                     state.wrong += 1;
                     state.roundWrong += 1;
@@ -130,6 +178,7 @@
                     setTimeout(() => tileEl.classList.remove("wrong"), 260);
                     playTone(220, 0.04, "triangle");
                     haptic(14);
+                    maybeReshuffleAfterMiss();
                 }
 
                 updateHUD();

@@ -114,6 +114,10 @@
                     forwards;
             }
 
+            .board-wrapper.tiles-moved .tile:not(.done) {
+                animation: clayPop 240ms ease;
+            }
+
             .game-board[data-paused="true"] .tile {
                 pointer-events: none;
             }
