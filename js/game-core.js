@@ -28,9 +28,8 @@
                 const side = Math.min(availW, availH);
                 if (!(side > 0)) return MAX_GRID_SIZE;
                 const vmin = Math.min(window.innerWidth, window.innerHeight);
-                const gap = Math.min(6, Math.max(2, 0.008 * vmin));
-                const pad = Math.min(10, Math.max(2, 0.008 * vmin));
-                const room = side - 2 * pad - 2; // board padding + border
+                const gap = Math.min(10, Math.max(4, 0.014 * vmin));
+                const room = side;
                 let cols = 3;
                 for (let next = 4; next <= MAX_GRID_SIZE; next++) {
                     if ((room - (next - 1) * gap) / next < MIN_TILE_SIZE) {

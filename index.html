@@ -81,37 +81,37 @@
         <div class="app">
             <main class="shell" aria-live="polite" id="main-content" tabindex="-1">
                 <header class="topbar">
-                    <div class="brand">
+                    <div class="topbar-bar">
                         <div class="eyebrow" data-i18n="eyebrow">Calm attention game</div>
-                        <h1 data-i18n="title">Calm Sweep</h1>
+                        <button
+                            id="soundBtn"
+                            class="icon-btn"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle sound"
+                            data-i18n-aria="toggleSound"
+                        >
+                            <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="m16.5 9.5 4 5m0-5-4 5"/></svg>
+                            <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/></svg>
+                        </button>
                     </div>
-                    <button
-                        id="soundBtn"
-                        class="icon-btn"
-                        type="button"
-                        aria-pressed="false"
-                        aria-label="Toggle sound"
-                        data-i18n-aria="toggleSound"
-                    >
-                        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="m16.5 9.5 4 5m0-5-4 5"/></svg>
-                        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/></svg>
-                    </button>
+                    <h1 data-i18n="title">Calm Sweep</h1>
+                    <p class="subtle intro" data-i18n="intro">
+                        A gentle visual scanning game. Find the matching
+                        symbols, stay calm, and let focus build without
+                        pressure.
+                    </p>
+                    <div class="chips" aria-label="Highlights">
+                        <span class="chip" data-i18n="chipMobile">Mobile-first</span>
+                        <span class="chip" data-i18n="chipLocal">Local-only stats</span>
+                        <span class="chip" data-i18n="chipShort">Short rounds</span>
+                    </div>
                 </header>
 
                 <section class="content">
                     <section id="home" class="screen home active panel hero" aria-label="Session setup">
                         <div class="hero-grid">
                             <div class="home-copy">
-                                <p class="subtle intro" data-i18n="intro">
-                                    A gentle visual scanning game. Find the matching
-                                    symbols, stay calm, and let focus build without
-                                    pressure.
-                                </p>
-                                <div class="chips" aria-label="Highlights">
-                                    <span class="chip" data-i18n="chipMobile">Mobile-first</span>
-                                    <span class="chip" data-i18n="chipLocal">Local-only stats</span>
-                                    <span class="chip" data-i18n="chipShort">Short rounds</span>
-                                </div>
                                 <div class="actions home-actions">
                                     <button
                                         id="startBtn"
@@ -210,7 +210,6 @@
                                     <span id="targetShape" class="shape-big"></span>
                                 </div>
                                 <div class="target-copy">
-                                    <span class="target-label" data-i18n="currentTarget">Current target</span>
                                     <span id="targetRemaining" class="target-count">0</span>
                                 </div>
                             </div>
@@ -228,6 +227,8 @@
                         <div class="board-wrapper">
                             <div id="board" class="game-board" role="grid" aria-label="Game board"></div>
                         </div>
+
+                        <p class="game-note" data-i18n="gameNote">No rush — take your time.</p>
 
                         <div class="game-actions">
                             <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats" data-i18n-aria="stats">

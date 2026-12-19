@@ -212,8 +212,10 @@
                             : els.stats;
                 next.hidden = false;
                 next.classList.add("active");
-                els.soundBtn.hidden = screen === "game" || screen === "results";
-                document
-                    .querySelector(".shell")
-                    ?.classList.toggle("in-game", screen === "game");
+                const shell = document.querySelector(".shell");
+                shell?.classList.toggle("in-game", screen === "game");
+                shell?.classList.toggle(
+                    "sub-screen",
+                    screen === "results" || screen === "stats",
+                );
             }

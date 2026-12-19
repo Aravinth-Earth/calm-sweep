@@ -26,9 +26,9 @@
                 --warning: #e2b56d;
                 --shadow-color: rgba(0, 0, 0, 0.35);
 
-                --clay-bg-a: rgba(217, 165, 126, 0.14);
-                --clay-bg-b: rgba(168, 150, 201, 0.16);
-                --clay-bg-c: rgba(147, 176, 138, 0.12);
+                --clay-bg-a: rgba(217, 165, 126, 0.2);
+                --clay-bg-b: rgba(168, 150, 201, 0.24);
+                --clay-bg-c: rgba(147, 176, 138, 0.18);
                 --clay-card: #2e2736;
                 --clay-card-edge: rgba(243, 233, 242, 0.08);
                 --clay-ink: #f3e9f2;
@@ -54,7 +54,8 @@
                 --clay-purple: #a794c6;
                 --clay-pink: #c0889f;
                 --clay-neutral: #a99bb5;
-                --clay-shape: #211827;
+                --clay-shape: #2b1e33;
+                --clay-dock: rgba(0, 0, 0, 0.22);
 
                 --clay-hi: rgba(255, 255, 255, 0.15);
                 --clay-lo: rgba(0, 0, 0, 0.32);
@@ -118,6 +119,7 @@
                 --clay-pink: #e6baca;
                 --clay-neutral: #efe4da;
                 --clay-shape: #34263c;
+                --clay-dock: rgba(94, 66, 96, 0.07);
 
                 --clay-hi: rgba(255, 255, 255, 0.62);
                 --clay-lo: rgba(88, 58, 98, 0.16);
@@ -157,10 +159,11 @@
                 margin: 0;
                 overflow: hidden;
                 background:
-                    radial-gradient(900px 500px at 8% -10%, var(--clay-bg-a), transparent 60%),
-                    radial-gradient(760px 520px at 100% 0%, var(--clay-bg-b), transparent 60%),
-                    radial-gradient(700px 500px at 50% 110%, var(--clay-bg-c), transparent 60%),
+                    radial-gradient(58rem 42rem at 6% -12%, var(--clay-bg-a), transparent 62%),
+                    radial-gradient(52rem 38rem at 106% 4%, var(--clay-bg-b), transparent 64%),
+                    radial-gradient(48rem 40rem at 50% 118%, var(--clay-bg-c), transparent 62%),
                     var(--bg-primary);
+                background-attachment: fixed;
                 color: var(--text-primary);
                 font-family: var(--font-sans);
                 -webkit-font-smoothing: antialiased;
