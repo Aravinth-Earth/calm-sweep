@@ -44,10 +44,9 @@
                     "[data-mode]",
                 );
                 buttons?.forEach((btn) => {
-                    btn.classList.toggle(
-                        "active",
-                        btn.dataset.mode === state.mode,
-                    );
+                    const active = btn.dataset.mode === state.mode;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
                 });
             }
 
@@ -56,47 +55,35 @@
                     "[data-language]",
                 );
                 buttons?.forEach((btn) => {
-                    btn.classList.toggle(
-                        "active",
-                        btn.dataset.language === state.language,
-                    );
+                    const active = btn.dataset.language === state.language;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
                 });
-            }
-
-            function setText(selector, value) {
-                const node = document.querySelector(selector);
-                if (node) node.textContent = value;
             }
 
             function applyLanguage() {
                 const t = getLang();
                 document.title = t.title;
                 document.documentElement.lang = state.language === "ta" ? "ta" : "en";
-                setText(".eyebrow", t.eyebrow);
-                setText("h1", t.title);
-                setText("#startBtn .btn-label", t.start);
-                setText("#viewStatsBtn .btn-label", t.viewStats);
-                setText("#resetStatsBtn .btn-label", t.resetStats);
-                setText(".difficulty-row .stat-label", t.difficulty);
-                setText(".lang-row .stat-label", t.language);
-                setText("#home .hero-grid .panel .stat-label", t.howToPlay);
-                setText("#home .hero-grid .panel .subtle", t.howToPlayBody);
-                setText("#statsTitle", t.progress);
-                setText("#stats .eyebrow", t.localStats);
-                setText("#statsBackBtn .btn-label", t.backHome);
-                setText("#pauseOverlay .pause-card h3", t.paused);
-                setText("#pauseOverlay .pause-card .subtle", t.pausedBody);
-                setText("#resultsTitle", t.summary);
-                setText("#results .eyebrow", t.roundComplete);
-                setText("#results .subtle", t.summaryBody);
-                setText("#playAgainBtn .btn-label", t.playAgain);
-                setText("#homeBtn .btn-label", t.home);
+                document.querySelectorAll("[data-i18n]").forEach((node) => {
+                    const key = node.dataset.i18n;
+                    if (typeof t[key] === "string") node.textContent = t[key];
+                });
+                document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+                    const key = node.dataset.i18nAria;
+                    if (typeof t[key] === "string") {
+                        node.setAttribute("aria-label", t[key]);
+                    }
+                });
                 syncDifficultyButtons();
                 syncLanguageButtons();
                 syncModeButtons();
                 renderLifetimeStats();
                 if (state.target) {
                     renderTarget();
+                }
+                if (els.targetRemaining) {
+                    els.targetRemaining.textContent = `${state.targetsRemaining} ${t.left}`;
                 }
             }
 

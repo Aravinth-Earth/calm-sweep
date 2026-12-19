@@ -1,40 +1,185 @@
+            /* Soft Clay — matte pastel, chunky pressable tiles, dusky plum dark.
+               Tokens are unlayered so they win over the shared site themes and
+               keep the header, footer and shell in the same palette. */
+            :root,
+            html[data-theme="current"] {
+                color-scheme: dark;
+                --bg-primary: #241e2a;
+                --bg-secondary: #2e2736;
+                --bg-elevated: #2e2736;
+                --bg-inset: #1f1a25;
+                --bg-hover: rgba(243, 233, 242, 0.08);
+                --bg-gradient-end: rgba(36, 30, 42, 0.95);
+                --text-primary: #f3e9f2;
+                --text-secondary: #d0c0d5;
+                --text-muted: #b7a6bd;
+                --text-inverse: #241e2a;
+                --accent: #d9bfec;
+                --accent-hover: #e9d6f8;
+                --accent-contrast: #2b2033;
+                --accent-alt: #e8a091;
+                --border: rgba(243, 233, 242, 0.14);
+                --border-strong: rgba(243, 233, 242, 0.28);
+                --success: #8bd6a8;
+                --success-text: #a9e9c2;
+                --danger: #f08f84;
+                --warning: #e2b56d;
+                --shadow-color: rgba(0, 0, 0, 0.35);
+
+                --clay-bg-a: rgba(217, 165, 126, 0.2);
+                --clay-bg-b: rgba(168, 150, 201, 0.24);
+                --clay-bg-c: rgba(147, 176, 138, 0.18);
+                --clay-card: #2e2736;
+                --clay-card-edge: rgba(243, 233, 242, 0.08);
+                --clay-ink: #f3e9f2;
+                --clay-soft: #d0c0d5;
+                --clay-faint: #b7a6bd;
+                --clay-surface-soft: rgba(255, 255, 255, 0.05);
+                --clay-chip: rgba(255, 255, 255, 0.05);
+                --clay-track: rgba(0, 0, 0, 0.24);
+                --clay-seg-active: #463b52;
+                --clay-veil: rgba(36, 30, 42, 0.72);
+                --clay-btn-a: #edbd9f;
+                --clay-btn-b: #dfa182;
+                --clay-btn-quiet: #453b50;
+                --clay-btn-text: #33202e;
+
+                /* Pastel clay tiles stay light enough to read; symbol ink is
+                   deep plum in BOTH themes so every shape clears 4.5:1. */
+                --clay-red: #ce8375;
+                --clay-orange: #d8a57c;
+                --clay-yellow: #d8ba6b;
+                --clay-green: #92af89;
+                --clay-blue: #7ea4be;
+                --clay-purple: #a794c6;
+                --clay-pink: #c0889f;
+                --clay-neutral: #a99bb5;
+                --clay-shape: #2b1e33;
+                --clay-dock: rgba(0, 0, 0, 0.22);
+
+                --clay-hi: rgba(255, 255, 255, 0.15);
+                --clay-lo: rgba(0, 0, 0, 0.32);
+                --clay-edge: rgba(0, 0, 0, 0.38);
+                --clay-drop: rgba(0, 0, 0, 0.32);
+                --clay-focus: #d9bfec;
+                --clay-timer: #e8a091;
+                --clay-gold-ring: rgba(255, 222, 148, 0.6);
+                --clay-target-ring: rgba(243, 233, 242, 0.3);
+                --clay-ring-track: rgba(243, 233, 242, 0.14);
+            }
+
+            html[data-theme="light"] {
+                color-scheme: light;
+                --bg-primary: #fbf3e9;
+                --bg-secondary: #f6ebde;
+                --bg-elevated: #fff9f2;
+                --bg-inset: #f3e9de;
+                --bg-hover: rgba(94, 66, 96, 0.08);
+                --bg-gradient-end: rgba(251, 243, 233, 0.95);
+                --text-primary: #3e2f44;
+                --text-secondary: #6b5870;
+                --text-muted: #7a6680;
+                --text-inverse: #fffdf8;
+                --accent: #7a5c93;
+                --accent-hover: #684b80;
+                --accent-contrast: #fffdf8;
+                --accent-alt: #e98d7c;
+                --border: rgba(94, 66, 96, 0.14);
+                --border-strong: rgba(94, 66, 96, 0.28);
+                --success: #3f7d5a;
+                --success-text: #2f6848;
+                --danger: #b6483e;
+                --warning: #9a6b1f;
+                --shadow-color: rgba(94, 58, 98, 0.14);
+
+                --clay-bg-a: rgba(246, 201, 168, 0.6);
+                --clay-bg-b: rgba(207, 192, 234, 0.55);
+                --clay-bg-c: rgba(187, 208, 178, 0.45);
+                --clay-card: #fff9f2;
+                --clay-card-edge: rgba(94, 66, 96, 0.1);
+                --clay-ink: #3e2f44;
+                --clay-soft: #6b5870;
+                --clay-faint: #7a6680;
+                --clay-surface-soft: rgba(255, 255, 255, 0.5);
+                --clay-chip: rgba(255, 255, 255, 0.55);
+                --clay-track: rgba(94, 66, 96, 0.07);
+                --clay-seg-active: #fffdf8;
+                --clay-veil: rgba(251, 243, 233, 0.72);
+                --clay-btn-a: #f7c6a6;
+                --clay-btn-b: #efa88a;
+                --clay-btn-quiet: #ede4f7;
+                --clay-btn-text: #3e2436;
+
+                --clay-red: #f0aba2;
+                --clay-orange: #f3c7a4;
+                --clay-yellow: #f0d692;
+                --clay-green: #bbd0b2;
+                --clay-blue: #adc8db;
+                --clay-purple: #cfc0e8;
+                --clay-pink: #e6baca;
+                --clay-neutral: #efe4da;
+                --clay-shape: #34263c;
+                --clay-dock: rgba(94, 66, 96, 0.07);
+
+                --clay-hi: rgba(255, 255, 255, 0.62);
+                --clay-lo: rgba(88, 58, 98, 0.16);
+                --clay-edge: rgba(88, 58, 98, 0.16);
+                --clay-drop: rgba(88, 58, 98, 0.13);
+                --clay-focus: #7a5c93;
+                --clay-timer: #e98d7c;
+                --clay-gold-ring: rgba(133, 96, 32, 0.55);
+                --clay-target-ring: rgba(62, 47, 68, 0.28);
+                --clay-ring-track: rgba(94, 66, 96, 0.14);
+            }
+
             :root {
-                --bg: var(--bg-primary);
-                --bg-soft: var(--bg-secondary);
-                --panel: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
-                --panel-strong: var(--bg-elevated);
-                --text: var(--text-primary);
-                --muted: var(--text-secondary);
-                --ok: var(--accent-alt);
-                --warn: var(--danger);
-                --shadow: 0 14px 40px var(--shadow-color);
-                --radius-xl: 24px;
-                --radius-lg: 18px;
-                --radius-md: 14px;
+                --radius-xl: 28px;
+                --radius-lg: 22px;
+                --radius-md: 16px;
                 --transition: 180ms ease;
-                font-family:
-                    Inter,
-                    ui-sans-serif,
-                    system-ui,
-                    -apple-system,
-                    BlinkMacSystemFont,
-                    "Segoe UI",
-                    sans-serif;
+                --font-sans:
+                    ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN",
+                    "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI",
+                    Roboto, sans-serif;
+                --font-mono:
+                    ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+                font-family: var(--font-sans);
             }
 
             * {
                 box-sizing: border-box;
             }
+
             html,
             body {
                 height: 100%;
             }
+
             body {
                 margin: 0;
                 overflow: hidden;
-                background: var(--bg);
-                color: var(--text);
+                background:
+                    radial-gradient(58rem 42rem at 6% -12%, var(--clay-bg-a), transparent 62%),
+                    radial-gradient(52rem 38rem at 106% 4%, var(--clay-bg-b), transparent 64%),
+                    radial-gradient(48rem 40rem at 50% 118%, var(--clay-bg-c), transparent 62%),
+                    var(--bg-primary);
+                background-attachment: fixed;
+                color: var(--text-primary);
+                font-family: var(--font-sans);
                 -webkit-font-smoothing: antialiased;
                 text-rendering: optimizeLegibility;
             }
 
+            ::selection {
+                background: var(--clay-purple);
+                color: var(--clay-shape);
+            }
+
+            :focus-visible {
+                outline: 3px solid var(--clay-focus);
+                outline-offset: 3px;
+            }
+
+            svg {
+                flex: none;
+            }

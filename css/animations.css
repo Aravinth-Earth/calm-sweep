@@ -1,79 +1,10 @@
-            .app-footer {
-                position: fixed;
-                left: 50%;
-                bottom: 10px;
-                transform: translateX(-50%);
-                width: min(100%, 860px);
-                text-align: center;
-                pointer-events: none;
-                z-index: 6;
-            }
-
-            .app-footer a {
-                pointer-events: auto;
-            }
-
-            .app-footer .footer-link {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                margin-top: 8px;
-                color: #58a6ff;
-                text-decoration: none;
-                font-size: 0.9rem;
-            }
-
-            .results {
-                gap: 14px;
-            }
-
-            .stats-screen {
-                gap: 14px;
-            }
-
-            .results h2 {
+            .results h2,
+            .stats-screen h2 {
                 margin: 0;
-                font-size: 1.35rem;
-            }
-
-            .results-grid {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 12px;
-            }
-
-            .results-screen {
-                display: grid;
-                gap: 14px;
-                align-content: start;
-            }
-
-            .overlay-head {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-            }
-
-            .overlay-head h3 {
-                margin: 0;
-                font-size: 1rem;
-            }
-
-            .overlay-head {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-            }
-
-            .overlay-head h3 {
-                margin: 0;
-                font-size: 1rem;
             }
 
             .muted {
-                color: var(--muted);
+                color: var(--clay-soft);
             }
 
             .sr-only {
@@ -88,47 +19,67 @@
                 border: 0;
             }
 
-            @keyframes wrongPulse {
-                0% {
-                    transform: scale(1);
-                }
-                50% {
-                    transform: scale(0.96);
-                }
-                100% {
-                    transform: scale(1);
-                }
+            .overlay-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
             }
 
-            @keyframes correctPop {
+            @keyframes clayPop {
                 0% {
                     transform: scale(1);
                 }
                 45% {
-                    transform: scale(1.06);
+                    transform: scale(1.07);
                 }
                 100% {
                     transform: scale(1);
                 }
             }
 
-            @keyframes wrongShake {
+            @keyframes clayWobble {
                 0%,
                 100% {
-                    transform: translateX(0);
+                    transform: rotate(0deg) translateY(0);
                 }
-                20% {
-                    transform: translateX(-2px);
+                25% {
+                    transform: rotate(-3deg) translateY(1px);
                 }
-                40% {
-                    transform: translateX(2px);
-                }
-                60% {
-                    transform: translateX(-1px);
+                55% {
+                    transform: rotate(2.5deg) translateY(-1px);
                 }
                 80% {
-                    transform: translateX(1px);
+                    transform: rotate(-1deg) translateY(0);
                 }
             }
 
-            /* force mobile layout always */
+            @keyframes clayTileAway {
+                0% {
+                    transform: scale(1) rotate(0deg);
+                    opacity: 1;
+                }
+                35% {
+                    transform: scale(1.1) rotate(2deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(0.55) rotate(-6deg);
+                    opacity: 0;
+                }
+            }
+
+            @keyframes clayRise {
+                from {
+                    opacity: 0;
+                    transform: translateY(6px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .screen.active {
+                animation: clayRise 240ms ease-out both;
+            }

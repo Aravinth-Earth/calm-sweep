@@ -41,7 +41,6 @@
                     "aria-pressed",
                     String(state.soundOn),
                 );
-                els.soundBtn.textContent = state.soundOn ? "🔊" : "🔈";
                 // Behaviour switch: no data-e on this button, so clk never
                 // carries it. One event per flip, value is the resulting state.
                 if (typeof window.insights === "function")

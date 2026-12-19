@@ -1,74 +1,20 @@
-            .swatch,
-            .shape-preview {
-                width: 24px;
-                height: 24px;
-                display: inline-grid;
-                place-items: center;
-                flex: 0 0 auto;
+            .home.active {
+                align-content: start;
+                gap: 14px;
             }
 
-            .swatch {
-                display: none;
+            .home.panel {
+                background: transparent;
+                border: 0;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
             }
 
-            .mode-row {
+            .home-copy {
                 display: grid;
-                gap: 8px;
-                margin-top: 10px;
-            }
-
-            .mode-buttons {
-                display: flex;
-                gap: 8px;
-            }
-
-            .mode-btn {
-                min-height: 30px;
-                padding: 0 10px;
-                font-size: 0.78rem;
-            }
-
-            .mode-btn.active {
-                color: var(--text);
-                border-color: rgba(251, 191, 36, 0.42);
-                background: rgba(251, 191, 36, 0.12);
-            }
-
-            .difficulty-btn.active {
-                color: var(--text);
-                border-color: rgba(94, 234, 212, 0.42);
-                background: rgba(94, 234, 212, 0.12);
-            }
-
-            .lang-btn.active {
-                color: var(--text);
-                border-color: rgba(125, 211, 252, 0.42);
-                background: rgba(125, 211, 252, 0.12);
-            }
-
-            .stats-grid {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 12px;
-            }
-
-            .stat {
-                background: rgba(255, 255, 255, 0.035);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                padding: 12px;
-            }
-
-            .stat-label {
-                color: var(--muted);
-                font-size: 0.82rem;
-                margin-bottom: 6px;
-            }
-
-            .stat-value {
-                font-size: 1.2rem;
-                font-weight: 700;
-                letter-spacing: -0.02em;
+                min-width: 0;
             }
 
             .actions {
@@ -77,39 +23,163 @@
                 flex-wrap: wrap;
             }
 
-            .btn {
-                min-height: 48px;
-                padding: 0 18px;
-                font-size: 0.98rem;
-                font-weight: 650;
+            .home-actions {
+                margin-top: 0;
+            }
+            .home-actions .btn-primary {
+                flex: 1 1 100%;
+                min-height: 58px;
+                border-radius: 20px;
+                font-size: 1.02rem;
+            }
+            .home-actions .btn-compact {
+                flex: 1 1 140px;
+                min-height: 46px;
+                font-size: 0.86rem;
             }
 
-            .btn-icon {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                width: 1.25em;
-                margin-right: 8px;
-                font-size: 1em;
+            .settings {
+                display: grid;
+                gap: 12px;
+                margin-top: 2px;
             }
 
-            .btn-label {
-                display: inline;
+            .difficulty-row,
+            .lang-row,
+            .mode-row {
+                display: grid;
+                gap: 6px;
+                margin-top: 0;
             }
 
-            .btn-compact {
+            .stat-label {
+                display: block;
+                margin: 0;
+                color: var(--clay-soft);
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 0.11em;
+                text-transform: uppercase;
+            }
+
+            .difficulty-buttons,
+            .lang-buttons,
+            .mode-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .difficulty-buttons .chip,
+            .lang-buttons .chip,
+            .mode-buttons .chip {
+                min-height: 44px;
+                padding: 0 14px;
+                border-radius: 999px;
+                background: var(--clay-surface-soft);
+                border: 1px solid var(--clay-card-edge);
+                color: var(--clay-soft);
+                font-size: 0.84rem;
+                font-weight: 600;
+                box-shadow: none;
+            }
+            .difficulty-buttons .chip:hover,
+            .lang-buttons .chip:hover,
+            .mode-buttons .chip:hover {
+                border-color: var(--clay-card-edge);
+                color: var(--clay-ink);
+                background: var(--clay-chip);
+            }
+            .difficulty-buttons .chip.active,
+            .lang-buttons .chip.active,
+            .mode-buttons .chip.active {
+                color: var(--clay-ink);
+                background: var(--clay-seg-active);
+                border-color: var(--clay-card-edge);
+                box-shadow:
+                    inset 0 2px 1px var(--clay-hi),
+                    inset 0 -2px 2px var(--clay-lo),
+                    0 2px 0 var(--clay-edge);
+            }
+
+            .howto {
+                display: grid;
+                gap: 6px;
+                margin-top: 2px;
+                padding: 13px 15px;
+                border-radius: 20px;
+                background: var(--clay-surface-soft);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow: inset 0 1px 0 var(--clay-hi);
+            }
+            .howto .subtle {
+                font-size: 0.92rem;
+                line-height: 1.55;
+            }
+
+            .footer-note {
+                margin: 0;
+                color: var(--clay-faint);
+                text-align: center;
+                font-size: 0.78rem;
+                line-height: 1.5;
+                padding-bottom: 4px;
+            }
+
+            /* ---------- stats / results ---------- */
+            .stats-screen,
+            .results-screen {
+                align-content: start;
+                gap: 14px;
+            }
+            .stats-screen.panel,
+            .results-screen.panel {
+                background: transparent;
+                border: 0;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .stats-screen h2,
+            .results-screen h2 {
+                margin: 0;
+                color: var(--clay-ink);
+                font-size: clamp(1.3rem, 4vw, 1.65rem);
+                font-weight: 800;
+                letter-spacing: -0.025em;
+                line-height: 1.15;
+            }
+
+            .stats-grid,
+            .results-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stat {
+                background: var(--clay-surface-soft);
+                border: 1px solid var(--clay-card-edge);
+                border-radius: 18px;
+                padding: 12px 14px;
+                box-shadow: inset 0 1px 0 var(--clay-hi);
+            }
+            .stat-label {
+                color: var(--clay-soft);
+            }
+            .stat-value {
+                color: var(--clay-ink);
+                font-size: 1.15rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+            }
+            .stats-grid .stat,
+            .results-grid .stat {
                 min-width: 0;
-                padding: 0 12px;
-                min-height: 42px;
-                width: auto;
             }
 
-            .btn-primary {
-                background: linear-gradient(
-                    180deg,
-                    rgba(94, 234, 212, 0.22),
-                    rgba(94, 234, 212, 0.12)
-                );
-                border-color: rgba(94, 234, 212, 0.32);
+            .stats-screen .actions,
+            .results-screen .actions {
+                margin-top: 2px;
             }
-

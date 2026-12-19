@@ -5,8 +5,16 @@
             function setPaused(paused) {
                 if (!state.running || state.ended) return;
                 state.paused = paused;
+                const t = getLang();
                 els.pauseBtn.setAttribute("aria-pressed", String(paused));
-                els.pauseBtn.setAttribute("aria-label", paused ? "Resume" : "Pause");
+                els.pauseBtn.setAttribute(
+                    "aria-label",
+                    paused ? t.resume : t.pause,
+                );
+                const pauseLabel = els.pauseBtn.querySelector(".action-label");
+                if (pauseLabel) {
+                    pauseLabel.textContent = paused ? t.resume : t.pause;
+                }
                 if (paused) {
                     if (typeof window.insights === "function")
                         window.insights(

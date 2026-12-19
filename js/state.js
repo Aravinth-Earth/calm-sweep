@@ -78,15 +78,17 @@
             }
 
             function createShapeSVG(shape, colorHex) {
+                const style = colorHex ? ` style="color: ${colorHex};"` : "";
                 return `
-        <svg class="symbol" viewBox="0 0 100 100" aria-hidden="true" style="color: ${colorHex};">
+        <svg class="symbol" viewBox="0 0 100 100" aria-hidden="true"${style}>
           ${shape.svg}
         </svg>
       `;
             }
 
             function renderMiniShape(el, shape, colorHex) {
-                el.innerHTML = `<svg viewBox="0 0 100 100" width="24" height="24" aria-hidden="true" style="color:${colorHex};">${shape.svg}</svg>`;
+                const style = colorHex ? ` style="color:${colorHex};"` : "";
+                el.innerHTML = `<svg viewBox="0 0 100 100" width="24" height="24" aria-hidden="true"${style}>${shape.svg}</svg>`;
             }
 
             function setSwatch(el, colorHex) {

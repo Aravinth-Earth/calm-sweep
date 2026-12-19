@@ -1,12 +1,9 @@
             function renderTarget() {
                 const { color, shape } = state.target;
-                if (isShapeMode()) {
-                    els.targetShapeBox.style.background = "rgba(255, 255, 255, 0.06)";
-                    renderMiniShape(els.targetShape, shape, "#e8eef8");
-                } else {
-                    els.targetShapeBox.style.background = color.hex + "22";
-                    renderMiniShape(els.targetShape, shape, color.hex);
-                }
+                els.targetShapeBox.dataset.color = isShapeMode()
+                    ? "neutral"
+                    : color.name;
+                renderMiniShape(els.targetShape, shape, null);
             }
 
             function syncDifficultyButtons() {
@@ -14,10 +11,9 @@
                     "[data-difficulty]",
                 );
                 buttons?.forEach((btn) => {
-                    btn.classList.toggle(
-                        "active",
-                        btn.dataset.difficulty === state.difficulty,
-                    );
+                    const active = btn.dataset.difficulty === state.difficulty;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
                 });
             }
 
@@ -27,7 +23,7 @@
                 els.board.style.setProperty("--cols", cols);
                 els.board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
                 els.board.style.gridTemplateRows = `repeat(${cols}, minmax(0, 1fr))`;
-                const tileColor = isShapeMode() ? "#e8eef8" : null;
+                els.board.classList.toggle("shape-mode", isShapeMode());
                 const frag = document.createDocumentFragment();
                 state.items.forEach((item) => {
                     const button = document.createElement("button");
@@ -42,10 +38,10 @@
                     );
                     button.dataset.id = item.id;
                     button.dataset.e = "calm:tile";
-                    button.innerHTML = createShapeSVG(
-                        item.shape,
-                        tileColor || item.color.hex,
-                    );
+                    button.dataset.color = isShapeMode()
+                        ? "neutral"
+                        : item.color.name;
+                    button.innerHTML = createShapeSVG(item.shape, null);
                     frag.appendChild(button);
                 });
                 els.board.appendChild(frag);
