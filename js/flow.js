@@ -115,20 +115,50 @@
                 els.pauseBtn.setAttribute("aria-pressed", "false");
                 showScreen("game");
                 buildItems();
-                const carriedBonus = Math.max(0, state.bonusSeconds || 0);
                 const config =
                     state.levelConfig ||
                     levelConfig(state.sessionRound, state.grid, state.difficulty);
-                state.roundDuration = roundBudget(
-                    config,
-                    state.targetCount,
-                    carriedBonus,
-                );
-                state._roundBonus = Math.min(carriedBonus, config.bonusCap);
-                state.bonusSeconds = 0;
-                state.timeLeft = state.roundDuration;
                 const started = performance.now();
-                state.startedAt = started;
+                if (isTimedFormat()) {
+                    // One fixed session clock: it starts once and keeps
+                    // running across levels, only the boards change.
+                    if (state.sessionRound === 1) {
+                        state.roundDuration = state.duration;
+                        state.timeLeft = state.duration;
+                    }
+                    state._roundBonus = 0;
+                    state.bonusSeconds = 0;
+                    state._lastCarry = 0;
+                } else if (isNonstopFormat()) {
+                    // One continuous clock: start with level 1's budget, then
+                    // add each next level's full budget to what is left.
+                    const budget = roundBudget(config, state.targetCount, 0);
+                    if (state.sessionRound === 1) {
+                        state.roundDuration = budget;
+                        state.timeLeft = budget;
+                        state._roundBonus = 0;
+                    } else {
+                        state.roundDuration += budget;
+                        state._roundBonus = budget;
+                        state._timeSaved =
+                            (state._timeSaved || 0) + budget;
+                    }
+                    state.bonusSeconds = 0;
+                    state._lastCarry = state._roundBonus;
+                } else {
+                    const carriedBonus = Math.max(0, state.bonusSeconds || 0);
+                    state.roundDuration = roundBudget(
+                        config,
+                        state.targetCount,
+                        carriedBonus,
+                    );
+                    state._roundBonus = Math.min(carriedBonus, config.bonusCap);
+                    state.bonusSeconds = 0;
+                    state.timeLeft = state.roundDuration;
+                }
+                if (!isContinuousFormat() || state.sessionRound === 1) {
+                    state.startedAt = started;
+                }
                 // Round-start clock for the round_done/round_stat timing
                 // fields. Kept separate from startedAt, which wrong taps and
                 // pause shift.
@@ -139,7 +169,7 @@
                 ) {
                     window.insights(
                         "calm:adapt",
-                        `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${state.targetBias > 0 ? "up" : "down"}:${insightField(state.flowStreak, 99)}`,
+                        `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${state.targetBias > 0 ? "up" : "down"}:${insightField(state.flowStreak, 99)}:${formatCode()}`,
                     );
                 }
                 renderTarget();
@@ -228,26 +258,39 @@
                             ? levelPace
                             : Math.min(state._bestLevelPace, levelPace);
                 }
-                // Time saved carries in tenths of a second, capped by both
-                // this level's and the next level's bonus cap, so the value
-                // shown on the break card is exactly what the next level
-                // receives.
-                const nextConfig = levelConfig(
-                    state.sessionRound + 1,
-                    state.grid,
-                    state.difficulty,
-                );
-                const leftTenths = Math.max(0, Math.floor(state.timeLeft * 10) / 10);
-                state.bonusSeconds = Math.min(
-                    leftTenths,
-                    Math.max(0, config.bonusCap || 0),
-                    Math.max(0, nextConfig.bonusCap || 0),
-                );
-                state._lastCarry = state.bonusSeconds;
-                state._timeSaved =
-                    (state._timeSaved || 0) + state.bonusSeconds;
+                if (isContinuousFormat()) {
+                    // Continuous formats never bank a capped carry: Non-stop
+                    // adds the next level's budget in beginRound, Timed keeps
+                    // its one fixed clock.
+                    state.bonusSeconds = 0;
+                    state._lastCarry = 0;
+                } else {
+                    // Time saved carries in tenths of a second, capped by
+                    // both this level's and the next level's bonus cap, so
+                    // the value shown on the break card is exactly what the
+                    // next level receives.
+                    const nextConfig = levelConfig(
+                        state.sessionRound + 1,
+                        state.grid,
+                        state.difficulty,
+                    );
+                    const leftTenths = Math.max(
+                        0,
+                        Math.floor(state.timeLeft * 10) / 10,
+                    );
+                    state.bonusSeconds = Math.min(
+                        leftTenths,
+                        Math.max(0, config.bonusCap || 0),
+                        Math.max(0, nextConfig.bonusCap || 0),
+                    );
+                    state._lastCarry = state.bonusSeconds;
+                    state._timeSaved =
+                        (state._timeSaved || 0) + state.bonusSeconds;
+                }
                 state.roundsCleared += 1;
-                state.score += Math.round(state.timeLeft * 2);
+                if (!isContinuousFormat()) {
+                    state.score += Math.round(state.timeLeft * 2);
+                }
                 if (roundWrong === 0) state.flowStreak += 1;
                 else state.flowStreak = 0;
                 state.lastRoundWrong = roundWrong;
@@ -271,21 +314,28 @@
                     const cols = getBoardDimensions().cols;
                     window.insights(
                         "calm:round_done",
-                        `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}`,
+                        `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}:${formatCode()}`,
                     );
                     window.insights(
                         "calm:round_stat",
-                        `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(roundWrong, 9)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(seconds, 99)}:${insightField(leftSec, 99)}:${insightField(state.flowStreak, 99)}`,
+                        `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(roundWrong, 9)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(seconds, 99)}:${insightField(leftSec, 99)}:${insightField(state.flowStreak, 99)}:${formatCode()}:${formatDurationField()}`,
                     );
                     window.insights(
                         "calm:level_complete",
-                        `${state.difficulty}:${insightField(state.sessionRound, 99)}`,
+                        `${state.difficulty}:${insightField(state.sessionRound, 99)}:${formatCode()}`,
                     );
                 }
 
-                // A natural break: no auto-advance. The player decides when
-                // the next level starts (or ends the session).
-                openLevelBreak();
+                if (isContinuousFormat()) {
+                    // Instant hand-off: the next board replaces this one in
+                    // the same frame, with no break card in between.
+                    state.sessionRound += 1;
+                    beginRound();
+                } else {
+                    // A natural break: no auto-advance. The player decides
+                    // when the next level starts (or ends the session).
+                    openLevelBreak();
+                }
             }
 
             function finishSession(reason) {
@@ -311,7 +361,7 @@
                 if (typeof window.insights === "function") {
                     window.insights(
                         "calm:session_end",
-                        `${state.difficulty}:${outcome}:${state.sessionRound}`,
+                        `${state.difficulty}:${outcome}:${state.sessionRound}:${formatCode()}:${formatDurationField()}`,
                     );
                     if (outcome === "timeout") {
                         const cols = getBoardDimensions().cols;
@@ -326,11 +376,11 @@
                         );
                         window.insights(
                             "calm:level_failed",
-                            `${state.difficulty}:${insightField(state.sessionRound, 99)}`,
+                            `${state.difficulty}:${insightField(state.sessionRound, 99)}:${formatCode()}`,
                         );
                         window.insights(
                             "calm:round_fail",
-                            `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(remaining, 99)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(elapsedSec, 99)}:${insightField(state.roundWrong, 9)}`,
+                            `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(remaining, 99)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(elapsedSec, 99)}:${insightField(state.roundWrong, 9)}:${formatCode()}`,
                         );
                     }
                 }
@@ -366,6 +416,8 @@
                     roundReached: state.sessionRound,
                     bestFlowStreak: state.bestFlowStreak,
                     mode: state.mode,
+                    format: gameFormat(),
+                    duration: isTimedFormat() ? state.duration : null,
                     difficulty: state.difficulty,
                     outcome,
                     grid: state.grid,
@@ -387,6 +439,9 @@
                     ).toISOString(),
                 };
                 session.records = computeRecordFlags(session, loadStats());
+                if (isContinuousFormat()) {
+                    session.best = saveModeBest(session);
+                }
                 state.lastSession = session;
 
                 saveStats(session);
@@ -416,6 +471,15 @@
                     const unit =
                         cleared === 1 ? t.levelClearedUnit : t.levelsClearedUnit;
                     const reached = reachedLevelText(session);
+                    const continuous =
+                        session.format === "timed" ||
+                        session.format === "nonstop";
+                    const formatLine = continuous
+                        ? `${formatLabelFor(session.format)}${session.format === "timed" ? ` · ${durationLabel(session.duration)}` : ""}${hasNumber(session.best) ? ` · ${t.bestLevels} ${fmtNumber(session.best)}` : ""}`
+                        : "";
+                    const brand = continuous
+                        ? `${t.title} · ${formatLabelFor(session.format)}`
+                        : t.title;
                     const flow =
                         Number(session.bestFlowStreak) > 0
                             ? `<p class="result-card-flow">${t.bestFlow} ×${Math.min(
@@ -424,10 +488,11 @@
                               )}</p>`
                             : "";
                     els.resultCard.innerHTML = `
-        <p class="result-card-brand">${t.title}</p>
+        <p class="result-card-brand">${brand}</p>
         <p class="result-card-score">${fmtNumber(cleared)}</p>
         <p class="result-card-unit">${unit}</p>
         ${reached ? `<p class="result-card-meta"><span class="result-meta-line">${reached}</span></p>` : ""}
+        ${formatLine ? `<p class="result-card-meta"><span class="result-meta-line">${formatLine}</span></p>` : ""}
         ${recordTagHtml(records.levels ? t.recordMostLevels : "", "good")}
         ${flow}
       `;
@@ -515,8 +580,12 @@
             function resultSummaryText(session) {
                 const t = getLang();
                 const cleared = Number(session.roundsCleared) || 0;
+                const fmtPrefix =
+                    session.format === "timed" || session.format === "nonstop"
+                        ? `${formatLabelFor(session.format)}${session.format === "timed" ? ` ${durationLabel(session.duration)}` : ""} — `
+                        : "";
                 const parts = [
-                    `${t.title} — ${tpl(t.levelsCountShort, { n: cleared, n_s: cleared })}`,
+                    `${t.title} — ${fmtPrefix}${tpl(t.levelsCountShort, { n: cleared, n_s: cleared })}`,
                 ];
                 const reached = reachedLevelText(session);
                 if (reached) parts.push(reached);
@@ -554,6 +623,11 @@
                         `${t.bestFlow} ×${Math.min(Number(session.bestFlowStreak), 9)}`,
                     );
                 }
+                if (hasNumber(session.best)) {
+                    parts.push(
+                        `${t.bestLevels} ${fmtNumber(session.best)}`,
+                    );
+                }
                 return parts.join(" · ");
             }
 
@@ -581,6 +655,7 @@
                     els.statsToggleBtn?.setAttribute("aria-expanded", "false");
                 }
                 const shell = document.querySelector(".shell");
+                document.body.classList.toggle("home-active", screen === "home");
                 shell?.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle(
                     "sub-screen",

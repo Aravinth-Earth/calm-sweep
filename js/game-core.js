@@ -34,6 +34,16 @@
                 return isShapeMode() ? "s" : "c";
             }
 
+            function formatCode() {
+                return isNonstopFormat() ? "n" : isTimedFormat() ? "t" : "c";
+            }
+
+            // Trailing insights field: timed duration in seconds, 0 otherwise.
+            function formatDurationField() {
+                const n = isTimedFormat() ? Math.floor(Number(state.duration)) : 0;
+                return Number.isFinite(n) ? Math.max(0, Math.min(n, 9999)) : 0;
+            }
+
             function getFlowTier() {
                 return Math.min(2, Math.floor(state.flowStreak / 3));
             }

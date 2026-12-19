@@ -29,7 +29,7 @@
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:quit",
-                        `restart:${state.sessionRound}`,
+                        `restart:${state.sessionRound}:${formatCode()}`,
                     );
                 reportGameEnd("restart");
                 startSession();
@@ -38,7 +38,7 @@
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:play_again",
-                        `${state.difficulty}:${state.sessionRound}`,
+                        `${state.difficulty}:${state.sessionRound}:${formatCode()}:${formatDurationField()}`,
                     );
                 startSession();
             });
@@ -46,7 +46,7 @@
                 if (!state.ended && typeof window.insights === "function")
                     window.insights(
                         "calm:quit",
-                        `home:${state.sessionRound}`,
+                        `home:${state.sessionRound}:${formatCode()}`,
                     );
                 if (!state.ended) reportGameEnd("home");
                 clearTimer();
@@ -64,7 +64,7 @@
                 if (!state.ended && typeof window.insights === "function")
                     window.insights(
                         "calm:quit",
-                        `home:${state.sessionRound}`,
+                        `home:${state.sessionRound}:${formatCode()}`,
                     );
                 if (!state.ended) reportGameEnd("home");
                 clearTimer();
@@ -153,6 +153,29 @@
                     });
                 });
 
+            els.formatButtons
+                ?.querySelectorAll("[data-format]")
+                .forEach((button) => {
+                    button.addEventListener("click", () => {
+                        state.format = button.dataset.format;
+                        savePrefs();
+                        syncFormatButtons();
+                    });
+                });
+
+            els.durationButtons
+                ?.querySelectorAll("[data-duration]")
+                .forEach((button) => {
+                    button.addEventListener("click", () => {
+                        const value = Number(button.dataset.duration);
+                        state.duration = TIMED_DURATIONS.includes(value)
+                            ? value
+                            : 300;
+                        savePrefs();
+                        syncFormatButtons();
+                    });
+                });
+
             window.addEventListener("resize", () => {
                 if (state.running) {
                     // Keep current round stable; do not rebuild board mid-play.
@@ -176,7 +199,7 @@
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:session_close",
-                        `${state.difficulty}:${reason}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}`,
+                        `${state.difficulty}:${reason}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${formatCode()}`,
                     );
             }
 
@@ -215,6 +238,13 @@
                 : "easy";
             state.grid = validGrid(prefs.grid);
             state.mode = prefs.mode === "shape" ? "shape" : "color";
+            state.format =
+                prefs.format === "nonstop" || prefs.format === "timed"
+                    ? prefs.format
+                    : "classic";
+            state.duration = TIMED_DURATIONS.includes(Number(prefs.duration))
+                ? Number(prefs.duration)
+                : 300;
             state.language =
                 prefs.language === "ta" || prefs.language === "en"
                     ? prefs.language
@@ -224,6 +254,12 @@
             syncDifficultyButtons();
             syncLanguageButtons();
             syncModeButtons();
+            syncFormatButtons();
             renderLifetimeStats();
+            document.body.classList.add("home-active");
+            const howto = document.querySelector(".howto");
+            if (howto) {
+                howto.open = window.matchMedia("(min-width: 721px)").matches;
+            }
             state.target = chooseTarget();
             renderTarget();

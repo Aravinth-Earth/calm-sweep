@@ -32,27 +32,69 @@
                     display: none;
                 }
 
+                .topbar h1 {
+                    margin: 10px 0 6px;
+                }
+                .topbar .intro {
+                    margin-bottom: 8px;
+                    font-size: 0.94rem;
+                }
+                .topbar .chips {
+                    display: none;
+                }
                 .home.active {
-                    gap: 12px;
+                    gap: 10px;
                 }
                 .hero-grid {
                     gap: 10px;
                 }
                 .settings {
-                    gap: 10px;
+                    gap: 8px;
+                }
+                .grid-row,
+                .difficulty-row,
+                .lang-row,
+                .mode-row,
+                .format-row,
+                .duration-row {
+                    grid-template-columns: 68px minmax(0, 1fr);
+                    gap: 5px 8px;
+                }
+                .grid-buttons,
+                .difficulty-buttons,
+                .lang-buttons,
+                .mode-buttons,
+                .format-buttons,
+                .duration-buttons {
+                    gap: 5px;
+                }
+                .format-row .format-desc {
+                    font-size: 0.72rem;
+                    margin-top: -1px;
                 }
                 .howto {
-                    padding: 12px 13px;
+                    padding: 10px 12px;
+                    gap: 4px;
                 }
                 .howto .subtle {
-                    font-size: 0.88rem;
+                    font-size: 0.84rem;
+                    line-height: 1.45;
+                }
+                .howto-legend {
+                    padding-top: 6px;
+                    font-size: 0.72rem;
                 }
                 .grid-buttons .chip,
                 .difficulty-buttons .chip,
                 .lang-buttons .chip,
-                .mode-buttons .chip {
-                    padding: 0 11px;
-                    font-size: 0.8rem;
+                .mode-buttons .chip,
+                .format-buttons .chip,
+                .duration-buttons .chip {
+                    padding: 0 7px;
+                    font-size: 0.72rem;
+                }
+                .home-actions .btn-primary {
+                    min-height: 50px;
                 }
                 .home .footer-note {
                     display: none;

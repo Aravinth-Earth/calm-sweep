@@ -112,43 +112,15 @@
                 <section class="content">
                     <section id="home" class="screen home active panel hero" aria-label="Session setup">
                         <div class="hero-grid">
-                            <div class="home-copy">
-                                <div class="actions home-actions">
-                                    <button
-                                        id="startBtn"
-                                        class="btn btn-primary"
-                                        type="button"
-                                        data-e="calm:start"
-                                    >
-                                        <span class="btn-icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
-                                        </span>
-                                        <span class="btn-label" id="startBtnLabel" data-i18n="start">Start session</span>
-                                    </button>
-                                    <button
-                                        id="viewStatsBtn"
-                                        class="btn btn-compact"
-                                        type="button"
-                                        data-e="calm:stats"
-                                    >
-                                        <span class="btn-icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
-                                        </span>
-                                        <span class="btn-label" id="viewStatsBtnLabel" data-i18n="viewStats">View stats</span>
-                                    </button>
-                                    <button
-                                        id="resetStatsBtn"
-                                        class="btn btn-compact"
-                                        type="button"
-                                    >
-                                        <span class="btn-icon" aria-hidden="true">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
-                                        </span>
-                                        <span class="btn-label" id="resetStatsBtnLabel" data-i18n="resetStats">Reset local stats</span>
-                                    </button>
-                                </div>
-                            </div>
-
+                            <details class="howto panel" open>
+                                <summary class="stat-label howto-summary" data-i18n="howToPlay">How to play</summary>
+                                <p class="subtle" data-i18n="howToPlayBody">
+                                    Tap only the symbols that match the target shown at the
+                                    top. Correct taps fade away. Wrong taps add a small
+                                    penalty.
+                                </p>
+                                <p class="howto-legend" id="modeLegend"></p>
+                            </details>
                             <div class="settings">
                                 <div class="grid-row">
                                     <span class="stat-label" id="gridLabel" data-i18n="boardSize">Board size</span>
@@ -183,17 +155,58 @@
                                         <button class="chip mode-btn" data-mode="shape" data-e="calm:mode-shape" type="button" aria-pressed="false" data-i18n="modeShape">Shape only</button>
                                     </div>
                                 </div>
+                                <div class="format-row">
+                                    <span class="stat-label" id="formatLabel" data-i18n="format">Format</span>
+                                    <div class="format-buttons" id="formatButtons" role="group" aria-labelledby="formatLabel">
+                                        <button class="chip format-btn active" data-format="classic" type="button" aria-pressed="true" data-i18n="formatClassic">Classic</button>
+                                        <button class="chip format-btn" data-format="nonstop" type="button" aria-pressed="false" data-i18n="formatNonstop">Non-stop</button>
+                                        <button class="chip format-btn" data-format="timed" type="button" aria-pressed="false" data-i18n="formatTimed">Timed</button>
+                                    </div>
+                                    <p class="format-desc" id="formatDesc"></p>
+                                </div>
+                                <div class="duration-row" id="durationRow" hidden>
+                                    <span class="stat-label" id="durationLabel" data-i18n="duration">Duration</span>
+                                    <div class="duration-buttons" id="durationButtons" role="group" aria-labelledby="durationLabel">
+                                        <button class="chip duration-btn" data-duration="60" type="button" aria-pressed="false" data-i18n="duration1">1 min</button>
+                                        <button class="chip duration-btn" data-duration="180" type="button" aria-pressed="false" data-i18n="duration3">3 min</button>
+                                        <button class="chip duration-btn active" data-duration="300" type="button" aria-pressed="true" data-i18n="duration5">5 min</button>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="howto panel">
-                            <span class="stat-label" data-i18n="howToPlay">How to play</span>
-                            <p class="subtle" data-i18n="howToPlayBody">
-                                Tap only the symbols that match the target shown at the
-                                top. Correct taps fade away. Wrong taps add a small
-                                penalty.
-                            </p>
-                            <p class="howto-legend" id="modeLegend"></p>
+                            <div class="actions home-actions">
+                                <button
+                                    id="startBtn"
+                                    class="btn btn-primary"
+                                    type="button"
+                                    data-e="calm:start"
+                                >
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
+                                    </span>
+                                    <span class="btn-label" id="startBtnLabel" data-i18n="start">Start session</span>
+                                </button>
+                                <button
+                                    id="viewStatsBtn"
+                                    class="btn btn-compact"
+                                    type="button"
+                                    data-e="calm:stats"
+                                >
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
+                                    </span>
+                                    <span class="btn-label" id="viewStatsBtnLabel" data-i18n="viewStats">View stats</span>
+                                </button>
+                                <button
+                                    id="resetStatsBtn"
+                                    class="btn btn-compact"
+                                    type="button"
+                                >
+                                    <span class="btn-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
+                                    </span>
+                                    <span class="btn-label" id="resetStatsBtnLabel" data-i18n="resetStats">Reset local stats</span>
+                                </button>
+                            </div>
                         </div>
 
                         <p class="footer-note" data-i18n="footerNote">
@@ -209,6 +222,8 @@
                             <p class="subtle" id="statsNote" data-i18n="statsNote">Kept on this device only.</p>
                         </div>
                         <div class="stats-records" id="statsRecords"></div>
+                        <h3 class="section-title" id="statsFormatTitle" data-i18n="formatTitle" hidden>By format</h3>
+                        <div class="stats-grid" id="formatStats" hidden></div>
                         <h3 class="section-title" id="statsTotalsTitle" data-i18n="totalsTitle">All-time totals</h3>
                         <div class="stats-grid" id="lifetimeStats"></div>
                         <div class="stats-history" id="statsHistory"></div>
