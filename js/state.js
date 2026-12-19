@@ -6,6 +6,7 @@
                 board: document.getElementById("board"),
                 boardWrapper: document.querySelector(".board-wrapper"),
                 targetRemaining: document.getElementById("targetRemaining"),
+                levelChip: document.getElementById("levelChip"),
                 targetShape: document.getElementById("targetShape"),
                 targetShapeBox: document.getElementById("targetShapeBox"),
                 ringProgress: document.getElementById("ringProgress"),

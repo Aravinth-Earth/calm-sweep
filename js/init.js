@@ -1,7 +1,22 @@
+            // Taps act on pointerdown: no release delay, and every finger is its
+            // own pointer (a click is synthesised for only one touch at a time,
+            // and a pan gesture cancels it). Keyboard activation still arrives
+            // as a click with detail 0 and no preceding pointerdown.
+            const pointerEventsSupported = "PointerEvent" in window;
+            if (pointerEventsSupported) {
+                els.board.addEventListener("pointerdown", (e) => {
+                    if (e.pointerType === "mouse" && e.button !== 0) return;
+                    const tile =
+                        e.target.closest && e.target.closest(".tile");
+                    onBoardPress(tile || null);
+                });
+            }
             els.board.addEventListener("click", (e) => {
-                const tile = e.target.closest(".tile");
-                if (!tile) return;
-                handleTileClick(tile.dataset.id, tile);
+                // A pointer tap already acted on pointerdown; only keyboard
+                // activation (detail 0) reaches the board as a click alone.
+                if (pointerEventsSupported && e.detail !== 0) return;
+                const tile = e.target.closest && e.target.closest(".tile");
+                onBoardPress(tile || null);
             });
             els.startBtn.addEventListener("click", startSession);
             els.viewStatsBtn.addEventListener("click", () => showScreen("stats"));

@@ -48,7 +48,9 @@
 
             function formatLevelChip(level) {
                 const { cols } = getBoardDimensions(level);
-                return `Lv ${level} · ${cols}x${cols}`;
+                const label =
+                    (typeof getLang === "function" && getLang().level) || "Lv";
+                return `${label} ${level} · ${cols}x${cols}`;
             }
 
             function difficultyCode(difficulty) {

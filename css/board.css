@@ -23,4 +23,7 @@
                 position: relative;
                 align-self: center;
                 box-sizing: border-box;
+                /* Touches belong to the game: no pan, pinch or double-tap zoom
+                   stealing a press from a tile. */
+                touch-action: none;
             }
