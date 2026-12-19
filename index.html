@@ -7,14 +7,14 @@
             content="width=device-width, initial-scale=1.0, viewport-fit=cover"
         />
         <title>Calm Sweep</title>
-    <meta name="description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta name="description" content="A gentle visual scanning game. Find the matching symbols, stay calm, and let focus build without pressure. Plays offline." />
     <meta property="og:title" content="Calm Sweep" />
-    <meta property="og:description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta property="og:description" content="A gentle visual scanning game. Find the matching symbols, stay calm, and let focus build without pressure. Plays offline." />
     <meta property="og:image" content="https://calm.332321.xyz/assets/og-image.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Calm Sweep" />
-    <meta name="twitter:description" content="A calming tile-based attention game. Relax, focus, and unwind. Plays offline." />
+    <meta name="twitter:description" content="A gentle visual scanning game. Find the matching symbols, stay calm, and let focus build without pressure." />
     <meta name="twitter:image" content="https://calm.332321.xyz/assets/og-image.png" />
             <link rel="stylesheet" href="/assets/tokens.css" />
     <link rel="stylesheet" href="/assets/base.css" />
@@ -82,8 +82,8 @@
             <main class="shell" aria-live="polite" id="main-content" tabindex="-1">
                 <header class="topbar">
                     <div class="brand">
-                        <div class="eyebrow">Calm attention game</div>
-                        <h1>Calm Sweep</h1>
+                        <div class="eyebrow" data-i18n="eyebrow">Calm attention game</div>
+                        <h1 data-i18n="title">Calm Sweep</h1>
                     </div>
                     <button
                         id="soundBtn"
@@ -91,106 +91,114 @@
                         type="button"
                         aria-pressed="false"
                         aria-label="Toggle sound"
+                        data-i18n-aria="toggleSound"
                     >
-                        🔈
+                        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="m16.5 9.5 4 5m0-5-4 5"/></svg>
+                        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.6a7.8 7.8 0 0 1 0 10.8"/></svg>
                     </button>
                 </header>
 
                 <section class="content">
-                    <section id="home" class="screen home active panel hero">
+                    <section id="home" class="screen home active panel hero" aria-label="Session setup">
                         <div class="hero-grid">
-                            <div>
-                                <p class="subtle">
-                                    A dark, soothing visual scanning game. Find
-                                    the matching symbols, stay gentle, and let
-                                    focus build without pressure.
+                            <div class="home-copy">
+                                <p class="subtle intro" data-i18n="intro">
+                                    A gentle visual scanning game. Find the matching
+                                    symbols, stay calm, and let focus build without
+                                    pressure.
                                 </p>
-                                <div class="chips" style="margin-top: 14px">
-                                    <span class="chip">Mobile-first</span>
-                                    <span class="chip">Local-only stats</span>
-                                    <span class="chip">Short rounds</span>
+                                <div class="chips" aria-label="Highlights">
+                                    <span class="chip" data-i18n="chipMobile">Mobile-first</span>
+                                    <span class="chip" data-i18n="chipLocal">Local-only stats</span>
+                                    <span class="chip" data-i18n="chipShort">Short rounds</span>
                                 </div>
-                                <div class="actions home-actions" style="margin-top: 16px">
+                                <div class="actions home-actions">
                                     <button
                                         id="startBtn"
                                         class="btn btn-primary"
                                         type="button"
-                                        aria-labelledby="startBtnLabel"
-                                     data-e="calm:start">
-                                        <span class="btn-icon" aria-hidden="true">▶</span>
-                                        <span class="btn-label" id="startBtnLabel">Start session</span>
+                                        data-e="calm:start"
+                                    >
+                                        <span class="btn-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
+                                        </span>
+                                        <span class="btn-label" id="startBtnLabel" data-i18n="start">Start session</span>
                                     </button>
                                     <button
                                         id="viewStatsBtn"
                                         class="btn btn-compact"
                                         type="button"
-                                        aria-labelledby="viewStatsBtnLabel"
-                                     data-e="calm:stats">
-                                        <span class="btn-icon" aria-hidden="true">↗</span>
-                                        <span class="btn-label" id="viewStatsBtnLabel">View stats</span>
+                                        data-e="calm:stats"
+                                    >
+                                        <span class="btn-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
+                                        </span>
+                                        <span class="btn-label" id="viewStatsBtnLabel" data-i18n="viewStats">View stats</span>
                                     </button>
                                     <button
                                         id="resetStatsBtn"
                                         class="btn btn-compact"
                                         type="button"
-                                        aria-labelledby="resetStatsBtnLabel"
                                     >
-                                        <span class="btn-icon" aria-hidden="true">↺</span>
-                                        <span class="btn-label" id="resetStatsBtnLabel">Reset local stats</span>
+                                        <span class="btn-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
+                                        </span>
+                                        <span class="btn-label" id="resetStatsBtnLabel" data-i18n="resetStats">Reset local stats</span>
                                     </button>
                                 </div>
-                                <div class="difficulty-row" style="margin-top: 10px">
-                                    <span class="stat-label">Difficulty</span>
-                                    <div class="difficulty-buttons" id="difficultyButtons">
-                                        <button class="chip difficulty-btn active" data-difficulty="easy" data-e="calm:difficulty-easy" type="button">Easy</button>
-                                        <button class="chip difficulty-btn" data-difficulty="medium" data-e="calm:difficulty-medium" type="button">Medium</button>
-                                        <button class="chip difficulty-btn" data-difficulty="hard" data-e="calm:difficulty-hard" type="button">Hard</button>
-                                        <button class="chip difficulty-btn" data-difficulty="extraHard" data-e="calm:difficulty-extra-hard" type="button">Extra hard</button>
+                            </div>
+
+                            <div class="settings">
+                                <div class="difficulty-row">
+                                    <span class="stat-label" id="difficultyLabel" data-i18n="difficulty">Difficulty</span>
+                                    <div class="difficulty-buttons" id="difficultyButtons" role="group" aria-labelledby="difficultyLabel">
+                                        <button class="chip difficulty-btn active" data-difficulty="easy" data-e="calm:difficulty-easy" type="button" aria-pressed="true" data-i18n="easy">Easy</button>
+                                        <button class="chip difficulty-btn" data-difficulty="medium" data-e="calm:difficulty-medium" type="button" aria-pressed="false" data-i18n="medium">Medium</button>
+                                        <button class="chip difficulty-btn" data-difficulty="hard" data-e="calm:difficulty-hard" type="button" aria-pressed="false" data-i18n="hard">Hard</button>
+                                        <button class="chip difficulty-btn" data-difficulty="extraHard" data-e="calm:difficulty-extra-hard" type="button" aria-pressed="false" data-i18n="extraHard">Extra hard</button>
                                     </div>
                                 </div>
                                 <div class="lang-row">
-                                    <span class="stat-label" data-i18n="languageLabel">Language</span>
-                                    <div class="lang-buttons" id="languageButtons">
-                                        <button class="chip lang-btn active" data-language="en" data-e="calm:lang-en" type="button">English</button>
-                                        <button class="chip lang-btn" data-language="ta" data-e="calm:lang-ta" type="button" lang="ta">தமிழ்</button>
+                                    <span class="stat-label" id="languageLabel" data-i18n="language">Language</span>
+                                    <div class="lang-buttons" id="languageButtons" role="group" aria-labelledby="languageLabel">
+                                        <button class="chip lang-btn active" data-language="en" data-e="calm:lang-en" type="button" aria-pressed="true" data-i18n="languageEnglish">English</button>
+                                        <button class="chip lang-btn" data-language="ta" data-e="calm:lang-ta" type="button" aria-pressed="false" lang="ta" data-i18n="languageTamil">தமிழ்</button>
                                     </div>
                                 </div>
                                 <div class="mode-row">
-                                    <span class="stat-label">Mode</span>
-                                    <div class="mode-buttons" id="modeButtons">
-                                        <button class="chip mode-btn active" data-mode="color" data-e="calm:mode-color" type="button">Color+Shape</button>
-                                        <button class="chip mode-btn" data-mode="shape" data-e="calm:mode-shape" type="button">Shape only</button>
+                                    <span class="stat-label" id="modeLabel" data-i18n="mode">Mode</span>
+                                    <div class="mode-buttons" id="modeButtons" role="group" aria-labelledby="modeLabel">
+                                        <button class="chip mode-btn active" data-mode="color" data-e="calm:mode-color" type="button" aria-pressed="true" data-i18n="modeColor">Color+Shape</button>
+                                        <button class="chip mode-btn" data-mode="shape" data-e="calm:mode-shape" type="button" aria-pressed="false" data-i18n="modeShape">Shape only</button>
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                class="panel"
-                                style="padding: 14px; border-radius: 20px"
-                            >
-                                <div class="stat-label">How to play</div>
-                                <p class="subtle" style="margin-top: 0">
-                                    Tap only the symbols that match the target
-                                    shown at the top. Correct taps fade away.
-                                    Wrong taps add a small penalty.
-                                </p>
-                            </div>
                         </div>
 
-                        <p class="footer-note">
-                            Inspired by attention-style scanning mechanics for
-                            play and practice. Not a clinical assessment.
+                        <div class="howto panel">
+                            <span class="stat-label" data-i18n="howToPlay">How to play</span>
+                            <p class="subtle" data-i18n="howToPlayBody">
+                                Tap only the symbols that match the target shown at the
+                                top. Correct taps fade away. Wrong taps add a small
+                                penalty.
+                            </p>
+                        </div>
+
+                        <p class="footer-note" data-i18n="footerNote">
+                            Inspired by attention-style scanning mechanics for play and
+                            practice. Not a clinical assessment.
                         </p>
                     </section>
 
                     <section id="stats" hidden class="screen stats-screen panel" aria-labelledby="statsTitle">
                         <div>
-                            <div class="eyebrow">Local stats</div>
-                            <h2 id="statsTitle">Your device-only progress</h2>
+                            <div class="eyebrow" data-i18n="localStats">Local stats</div>
+                            <h2 id="statsTitle" data-i18n="progress">Your device-only progress</h2>
                         </div>
                         <div class="stats-grid" id="lifetimeStats"></div>
                         <div class="actions">
                             <button id="statsBackBtn" class="btn btn-primary" type="button">
-                                Back to home
+                                <span class="btn-label" data-i18n="backHome">Back to home</span>
                             </button>
                         </div>
                     </section>
@@ -198,10 +206,13 @@
                     <section id="gameWrap" hidden class="screen game-wrap">
                         <div class="game-top">
                             <div class="game-target-shape">
-                                <div class="target-shape-box" id="targetShapeBox">
+                                <div class="target-shape-box" id="targetShapeBox" data-color="yellow" role="img" aria-label="Target symbol" data-i18n-aria="targetSymbol">
                                     <span id="targetShape" class="shape-big"></span>
                                 </div>
-                                <span id="targetRemaining" class="target-count">0</span>
+                                <div class="target-copy">
+                                    <span class="target-label" data-i18n="currentTarget">Current target</span>
+                                    <span id="targetRemaining" class="target-count">0</span>
+                                </div>
                             </div>
                             <div class="game-timer">
                                 <div class="ring" id="ring">
@@ -219,10 +230,23 @@
                         </div>
 
                         <div class="game-actions">
-                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats">📊</button>
-                            <button id="restartBtn" class="action-btn" type="button" aria-label="Restart">↺</button>
-                            <button id="pauseBtn" class="action-btn" type="button" aria-pressed="false" aria-label="Pause">⏸</button>
-                            <button id="backBtn" class="action-btn" type="button" aria-label="Home">⌂</button>
+                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats" data-i18n-aria="stats">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
+                                <span class="action-label" data-i18n="stats">Stats</span>
+                            </button>
+                            <button id="restartBtn" class="action-btn" type="button" aria-label="Restart" data-i18n-aria="restart">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
+                                <span class="action-label" data-i18n="restart">Restart</span>
+                            </button>
+                            <button id="pauseBtn" class="action-btn" type="button" aria-pressed="false" aria-label="Pause" data-i18n-aria="pause">
+                                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+                                <svg class="icon-resume" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
+                                <span class="action-label" id="pauseBtnLabel" data-i18n="pause">Pause</span>
+                            </button>
+                            <button id="backBtn" class="action-btn" type="button" aria-label="Home" data-i18n-aria="home">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>
+                                <span class="action-label" data-i18n="home">Home</span>
+                            </button>
                         </div>
 
                         <div id="statsBar" class="stats-bar" hidden>
@@ -235,9 +259,11 @@
 
                         <div id="pauseOverlay" class="pause-overlay" hidden>
                             <div class="pause-card">
-                                <h3>Paused</h3>
-                                <p class="subtle" style="margin: 0">The board is hidden until you resume.</p>
-                                <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+                                <h3 data-i18n="paused">Paused</h3>
+                                <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
+                                <button id="resumeBtn" class="btn btn-primary" type="button">
+                                    <span class="btn-label" data-i18n="resume">Resume</span>
+                                </button>
                             </div>
                         </div>
                     </section>
@@ -249,11 +275,11 @@
                         aria-labelledby="resultsTitle"
                     >
                         <div>
-                            <div class="eyebrow">Round complete</div>
-                            <h2 id="resultsTitle">Your calm sweep summary</h2>
-                            <p class="subtle">
-                                A gentle snapshot of this round, saved only on
-                                this device.
+                            <div class="eyebrow" data-i18n="roundComplete">Round complete</div>
+                            <h2 id="resultsTitle" data-i18n="summary">Your calm sweep summary</h2>
+                            <p class="subtle" data-i18n="summaryBody">
+                                A gentle snapshot of this round, saved only on this
+                                device.
                             </p>
                         </div>
 
@@ -265,10 +291,10 @@
                                 class="btn btn-primary"
                                 type="button"
                             >
-                                Play again
+                                <span class="btn-label" id="playAgainBtnLabel" data-i18n="playAgain">Play again</span>
                             </button>
                             <button id="homeBtn" class="btn" type="button">
-                                Home
+                                <span class="btn-label" id="homeBtnLabel" data-i18n="home">Home</span>
                             </button>
                         </div>
                     </section>
@@ -286,9 +312,7 @@
         <script src="js/stats.js"></script>
         <script src="js/i18n.js"></script>
         <script src="js/init.js"></script>
-            </div>
-    
-<footer class="site-frame-foot">
+    <footer class="site-frame-foot">
     <div class="sf-foot-inner">
         <span class="sf-foot-brand">Aravinth <span>Earth</span></span>
         <nav aria-label="Site footer">

@@ -3,14 +3,11 @@
             @media (max-width: 720px) {
                 .topbar,
                 .content {
-                    padding-left: clamp(8px, 2.5vw, 18px);
-                    padding-right: clamp(8px, 2.5vw, 18px);
+                    padding-left: clamp(8px, 3vw, 18px);
+                    padding-right: clamp(8px, 3vw, 18px);
                 }
                 .content {
                     padding-bottom: 12px;
-                }
-                .hud-top {
-                    grid-template-columns: 1fr;
                 }
                 .actions {
                     flex-direction: row;
@@ -22,84 +19,66 @@
                     width: 100%;
                 }
                 .home-actions .btn-compact {
+                    flex: 1 1 calc(50% - 4px);
                     width: auto;
                 }
-                .target-card {
-                    min-height: 0;
-                    padding-right: 86px;
-                }
-                .progress-card {
-                    position: absolute;
-                    top: 14px;
-                    right: 14px;
-                    min-width: 60px;
-                    padding: 6px;
-                    gap: 2px;
-                    z-index: 2;
-                }
                 .ring {
-                    width: 42px;
-                    height: 42px;
+                    width: 50px;
+                    height: 50px;
                 }
                 .ring span {
                     font-size: 0.76rem;
                 }
-                .btn-label {
-                    display: none;
-                }
                 .btn {
-                    min-width: 38px;
-                    padding: 0 12px;
+                    min-width: 0;
+                    padding: 0 14px;
                     font-size: 0.92rem;
                 }
                 .btn-icon {
-                    width: 1.4em;
                     margin-right: 0;
-                    font-size: 1.1em;
                 }
                 .btn-compact {
-                    padding: 0 7px;
+                    padding: 0 10px;
                 }
                 #resetStatsBtn {
                     display: none;
                 }
 
+                .home.active {
+                    gap: 12px;
+                }
                 .hero-grid {
                     gap: 10px;
                 }
                 .topbar {
                     padding-top: 14px;
-                    padding-bottom: 6px;
+                    padding-bottom: 4px;
                 }
                 h1 {
-                    font-size: 1.5rem;
+                    font-size: 1.75rem;
                 }
-                .home .panel {
-                    padding: 12px;
+                .howto {
+                    padding: 12px 13px;
                 }
-                .home .chips {
-                    gap: 6px;
+                .howto .subtle {
+                    font-size: 0.88rem;
                 }
-                .home .chip {
-                    min-height: 28px;
-                    padding: 0 9px;
+                .difficulty-buttons .chip,
+                .lang-buttons .chip,
+                .mode-buttons .chip {
+                    padding: 0 11px;
                     font-size: 0.8rem;
                 }
                 .home .footer-note {
-                    display: none;
-                }
-                .home .hero-grid > div:last-child {
                     display: none;
                 }
                 .results-grid,
                 .stats-grid {
                     grid-template-columns: 1fr;
                 }
-                .results-grid .stat {
-                    padding: 10px;
-                }
+                .results-grid .stat,
                 .stats-grid .stat {
-                    padding: 10px;
+                    padding: 10px 12px;
                 }
                 .results-screen .subtle {
                     font-size: 0.9rem;
@@ -162,24 +141,50 @@
                 .target-shape-box {
                     width: 44px;
                     height: 44px;
-                    border-radius: 12px;
+                    border-radius: 14px;
+                }
+                .target-copy {
+                    align-items: center;
+                }
+                .target-label {
+                    font-size: 0.56rem;
+                }
+                .target-count {
+                    font-size: 1.05rem;
                 }
                 .shape-big {
-                    width: 28px;
-                    height: 28px;
+                    width: 52%;
+                    height: 52%;
                 }
                 .ring {
                     width: 40px;
                     height: 40px;
                 }
+                .ring span {
+                    font-size: 0.7rem;
+                }
                 .game-actions {
                     grid-area: actions;
                     align-self: start;
                     display: grid;
-                    grid-template-columns: repeat(2, 48px);
-                    justify-content: center;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 6px;
                     padding: 0;
+                }
+                .action-btn {
+                    min-height: 46px;
+                    padding: 4px 2px;
+                    border-radius: 12px;
+                }
+                .action-btn svg {
+                    width: 15px;
+                    height: 15px;
+                }
+                .action-label {
+                    font-size: 0.58rem;
+                }
+                .stats-bar {
+                    bottom: 6px;
                 }
             }
 
@@ -190,5 +195,15 @@
                     animation: none !important;
                     transition: none !important;
                     scroll-behavior: auto !important;
+                }
+                .tile.done {
+                    opacity: 0.25;
+                    transform: scale(0.9);
+                }
+                .tile.wrong {
+                    box-shadow:
+                        inset 0 0 0 3px var(--clay-timer),
+                        inset 0 2px 1px var(--clay-hi),
+                        0 4px 0 var(--clay-edge);
                 }
             }

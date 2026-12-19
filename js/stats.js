@@ -98,15 +98,21 @@
                 ];
 
                 const sessionRows = stats.sessions
-                    .map(
-                        (session, index) => `
+                    .map((session, index) => {
+                        const modeLabel =
+                            session.mode === "shape"
+                                ? (t.shapeMode ?? "Shape only")
+                                : (t.colorMode ?? "Color+Shape");
+                        const difficultyLabel =
+                            t[session.difficulty] ?? session.difficulty;
+                        return `
         <div class="stat">
           <div class="stat-label">${t.session ?? "Session"} ${stats.sessions.length - index}</div>
           <div class="stat-value">${session.score} <span class="muted" style="font-size:0.78rem;font-weight:600;">${Math.round(session.accuracy * 100)}%</span></div>
-           <div class="muted" style="font-size:0.78rem; margin-top:6px;">${session.difficulty} · ${session.mode || "color"} · ${session.roundsCleared} rounds · ${new Date(session.playedAt).toLocaleDateString()}</div>
+           <div class="muted" style="font-size:0.78rem; margin-top:6px;">${difficultyLabel} · ${modeLabel} · ${session.roundsCleared} ${t.rounds ?? "rounds"} · ${new Date(session.playedAt).toLocaleDateString()}</div>
         </div>
-      `,
-                    )
+      `;
+                    })
                     .join("");
 
                 els.lifetimeStats.innerHTML =
