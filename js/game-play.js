@@ -65,6 +65,9 @@
                     recordCorrectGap();
                 } else {
                     state.wrong += 1;
+                    state.roundWrong += 1;
+                    state.flowStreak = 0;
+                    updateFlowBadge();
                     if (typeof window.insights === "function") {
                         const { cols } = getBoardDimensions(state.sessionRound);
                         const idx = state.items.indexOf(item);
@@ -144,6 +147,11 @@
                 state.hits = 0;
                 state.wrong = 0;
                 state.bonusSeconds = 0;
+                state.roundWrong = 0;
+                state.flowStreak = 0;
+                state.lastRoundWrong = 0;
+                state.targetBias = 0;
+                updateFlowBadge();
                 state._sessionCloseSent = false;
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 syncDifficultyButtons();

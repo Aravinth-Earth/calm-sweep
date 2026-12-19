@@ -134,11 +134,33 @@
             .game-note {
                 margin: 0;
                 flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 6px 8px;
                 text-align: center;
                 color: var(--clay-soft);
                 font-size: 0.8rem;
                 font-weight: 600;
                 line-height: 1.3;
+            }
+
+            .flow-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 8px;
+                border-radius: 999px;
+                background: var(--clay-btn-a);
+                color: var(--clay-btn-text);
+                font-size: 0.66rem;
+                font-weight: 800;
+                font-variant-numeric: tabular-nums;
+                line-height: 1.3;
+                white-space: nowrap;
+            }
+            .flow-badge[hidden] {
+                display: none;
             }
 
             .game-actions {

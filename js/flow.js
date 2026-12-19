@@ -5,13 +5,7 @@
                 state.ended = false;
                 state.paused = false;
                 const difficulty = getDifficultyConfig();
-                state.roundDuration = difficulty.baseTime + state.bonusSeconds;
-                state.bonusSeconds = 0;
-                state.timeLeft = state.roundDuration;
-                state.startedAt = performance.now();
-                // Round-start clock for the round_done timing fields. Kept
-                // separate from startedAt, which wrong taps and pause shift.
-                state._roundStartedAt = performance.now();
+                state.roundWrong = 0;
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
@@ -20,8 +14,32 @@
                 showScreen("game");
                 state.gridCap = computeGridCap();
                 buildItems();
+                state.roundDuration = computeRoundDuration(
+                    state.targetCount,
+                    state.sessionRound,
+                    difficulty,
+                    state.bonusSeconds,
+                );
+                state.bonusSeconds = 0;
+                state.timeLeft = state.roundDuration;
+                const started = performance.now();
+                state.startedAt = started;
+                // Round-start clock for the round_done/round_stat timing
+                // fields. Kept separate from startedAt, which wrong taps and
+                // pause shift.
+                state._roundStartedAt = started;
+                if (
+                    typeof window.insights === "function" &&
+                    state.targetBias !== 0
+                ) {
+                    window.insights(
+                        "calm:adapt",
+                        `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${state.targetBias > 0 ? "up" : "down"}:${insightField(state.flowStreak, 99)}`,
+                    );
+                }
                 renderTarget();
                 renderBoard();
+                updateFlowBadge();
                 tick();
             }
 
@@ -69,10 +87,25 @@
                 clearTimer();
                 clearAdvance();
 
-                state.bonusSeconds = Math.max(0, Math.floor(state.timeLeft));
+                const difficulty = getDifficultyConfig();
+                const now = performance.now();
+                const seconds = Math.max(
+                    0,
+                    Math.floor((now - (state._roundStartedAt || now)) / 1000),
+                );
+                const leftSec = Math.max(0, Math.floor(state.timeLeft));
+                const roundWrong = state.roundWrong;
+                state.bonusSeconds = Math.min(
+                    leftSec,
+                    Math.max(0, difficulty.bonusCap || 0),
+                );
                 state.roundsCleared += 1;
                 state.score += Math.round(state.timeLeft * 2);
+                if (roundWrong === 0) state.flowStreak += 1;
+                else state.flowStreak = 0;
+                state.lastRoundWrong = roundWrong;
                 updateHUD();
+                updateFlowBadge();
                 playTone(960, 0.07, "sine");
                 if (typeof window.insights === "function") {
                     const timing = state._roundTiming || {
@@ -80,13 +113,14 @@
                         mid: 0,
                         slow: 0,
                     };
-                    const now = performance.now();
-                    const seconds = Math.floor(
-                        (now - (state._roundStartedAt || now)) / 1000,
-                    );
+                    const cols = getBoardDimensions(state.sessionRound).cols;
                     window.insights(
                         "calm:round_done",
                         `${state.difficulty}:${insightField(state.sessionRound, 99)}:${insightField(state.hits, 999)}:${insightField(state.wrong, 99)}:${insightField(seconds, 99)}:${insightField(timing.fast, 99)}:${insightField(timing.mid, 99)}:${insightField(timing.slow, 99)}`,
+                    );
+                    window.insights(
+                        "calm:round_stat",
+                        `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(roundWrong, 9)}:${insightField(seconds, 99)}:${insightField(leftSec, 99)}:${insightField(state.flowStreak, 99)}`,
                     );
                     window.insights(
                         "calm:level_complete",
@@ -119,11 +153,26 @@
                         "calm:session_end",
                         `${state.difficulty}:${outcome}:${state.sessionRound}`,
                     );
-                    if (outcome === "timeout")
+                    if (outcome === "timeout") {
+                        const cols = getBoardDimensions(state.sessionRound).cols;
+                        const elapsedSec = Math.max(
+                            0,
+                            Math.floor(
+                                (performance.now() -
+                                    (state._roundStartedAt ||
+                                        performance.now())) /
+                                    1000,
+                            ),
+                        );
                         window.insights(
                             "calm:level_failed",
                             `${state.difficulty}:${insightField(state.sessionRound, 99)}`,
                         );
+                        window.insights(
+                            "calm:round_fail",
+                            `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(remaining, 99)}:${insightField(elapsedSec, 99)}:${insightField(state.roundWrong, 9)}`,
+                        );
+                    }
                 }
                 const accuracy =
                     state.hits + state.wrong === 0
