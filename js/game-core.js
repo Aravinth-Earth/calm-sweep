@@ -62,6 +62,10 @@
                 );
             }
 
+            function modeCode() {
+                return isShapeMode() ? "s" : "c";
+            }
+
             function progress(level, start, span) {
                 return Math.max(0, Math.min(1, (level - start) / span));
             }

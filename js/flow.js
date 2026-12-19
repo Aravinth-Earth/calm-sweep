@@ -131,7 +131,7 @@
                     );
                     window.insights(
                         "calm:round_stat",
-                        `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(roundWrong, 9)}:${insightField(seconds, 99)}:${insightField(leftSec, 99)}:${insightField(state.flowStreak, 99)}`,
+                        `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(roundWrong, 9)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(seconds, 99)}:${insightField(leftSec, 99)}:${insightField(state.flowStreak, 99)}`,
                     );
                     window.insights(
                         "calm:level_complete",
@@ -183,7 +183,7 @@
                         );
                         window.insights(
                             "calm:round_fail",
-                            `${difficultyCode(state.difficulty)}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(remaining, 99)}:${insightField(elapsedSec, 99)}:${insightField(state.roundWrong, 9)}`,
+                            `${difficultyCode(state.difficulty)}:${modeCode()}:${insightField(state.sessionRound, 99)}:${insightField(cols, 9)}:${insightField(state.targetCount, 99)}:${insightField(remaining, 99)}:${insightField(Math.round(state.roundDuration), 999)}:${insightField(elapsedSec, 99)}:${insightField(state.roundWrong, 9)}`,
                         );
                     }
                 }
