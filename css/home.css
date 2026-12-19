@@ -116,6 +116,18 @@
                 font-size: 0.92rem;
                 line-height: 1.55;
             }
+            .howto-legend {
+                margin: 2px 0 0;
+                padding-top: 8px;
+                border-top: 1px solid var(--clay-card-edge);
+                color: var(--clay-faint);
+                font-size: 0.78rem;
+                font-weight: 600;
+                line-height: 1.45;
+            }
+            .howto-legend:empty {
+                display: none;
+            }
 
             .footer-note {
                 margin: 0;
@@ -182,4 +194,80 @@
             .stats-screen .actions,
             .results-screen .actions {
                 margin-top: 2px;
+            }
+
+            .result-card {
+                display: grid;
+                gap: 4px;
+                justify-items: start;
+                padding: 15px 17px;
+                border-radius: 20px;
+                background:
+                    linear-gradient(
+                        150deg,
+                        color-mix(in srgb, var(--clay-btn-a) 24%, transparent),
+                        transparent 60%
+                    ),
+                    var(--clay-surface-soft);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow:
+                    inset 0 2px 1px var(--clay-hi),
+                    inset 0 -3px 2px var(--clay-lo);
+            }
+            .result-card:empty {
+                display: none;
+            }
+            .result-card-brand {
+                margin: 0;
+                color: var(--clay-soft);
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+            }
+            .result-card-score {
+                margin: 0;
+                color: var(--clay-ink);
+                font-size: clamp(2.1rem, 7vw, 2.8rem);
+                font-weight: 800;
+                line-height: 1;
+                letter-spacing: -0.03em;
+                font-variant-numeric: tabular-nums;
+            }
+            .result-card-meta {
+                margin: 0;
+                color: var(--clay-soft);
+                font-size: 0.82rem;
+                font-weight: 600;
+                line-height: 1.45;
+            }
+            .result-card-flow {
+                display: inline-flex;
+                align-items: center;
+                margin: 2px 0 0;
+                padding: 2px 9px;
+                border-radius: 999px;
+                background: var(--clay-btn-a);
+                color: var(--clay-btn-text);
+                font-size: 0.68rem;
+                font-weight: 800;
+                line-height: 1.3;
+            }
+
+            .results-actions .btn-primary {
+                flex: 1 1 100%;
+            }
+            .results-actions .btn-compact {
+                flex: 1 1 calc(50% - 5px);
+                min-height: 46px;
+                padding: 0 8px;
+                gap: 5px;
+                font-size: 0.82rem;
+                white-space: normal;
+                line-height: 1.15;
+            }
+            .results-actions .btn-label {
+                min-width: 0;
+                overflow-wrap: anywhere;
+                word-break: break-word;
             }

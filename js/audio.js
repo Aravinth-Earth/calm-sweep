@@ -35,6 +35,14 @@
                 }
             }
 
+            // Gentle haptics follow the Sound toggle so they stay optional.
+            function haptic(ms = 8) {
+                if (!state.soundOn) return;
+                try {
+                    if (navigator.vibrate) navigator.vibrate(ms);
+                } catch (_) {}
+            }
+
             function toggleSound() {
                 state.soundOn = !state.soundOn;
                 els.soundBtn.setAttribute(

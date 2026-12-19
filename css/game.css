@@ -145,6 +145,13 @@
                 font-weight: 600;
                 line-height: 1.3;
             }
+            .game-note.is-cleared #gameNoteText {
+                color: var(--clay-ink);
+                font-weight: 800;
+            }
+            .board-wrapper.round-clear .game-board {
+                animation: clayRoundClear 420ms ease;
+            }
 
             .flow-badge {
                 display: inline-flex;
@@ -215,10 +222,13 @@
             }
             .action-label {
                 display: block;
+                max-width: 100%;
                 font-size: 0.66rem;
                 font-weight: 700;
                 line-height: 1.05;
-                white-space: nowrap;
+                text-align: center;
+                white-space: normal;
+                overflow-wrap: anywhere;
             }
             .action-btn:hover {
                 color: var(--clay-ink);

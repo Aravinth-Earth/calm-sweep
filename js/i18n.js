@@ -61,6 +61,14 @@
                 });
             }
 
+            function updateModeLegend() {
+                if (!els.modeLegend) return;
+                const t = getLang();
+                els.modeLegend.textContent = isShapeMode()
+                    ? t.legendShape
+                    : t.legendColor;
+            }
+
             function applyLanguage() {
                 const t = getLang();
                 document.title = t.title;
@@ -87,6 +95,12 @@
                 }
                 if (typeof updateFlowBadge === "function") {
                     updateFlowBadge();
+                }
+                if (typeof updateModeLegend === "function") {
+                    updateModeLegend();
+                }
+                if (typeof updateGameNote === "function") {
+                    updateGameNote();
                 }
             }
 

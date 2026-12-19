@@ -62,6 +62,7 @@
                     tileEl.classList.add("correct", "done");
                     setTimeout(() => tileEl.classList.remove("correct"), 280);
                     playTone(720, 0.03, "sine");
+                    haptic(8);
                     recordCorrectGap();
                 } else {
                     state.wrong += 1;
@@ -91,12 +92,33 @@
                     });
                     setTimeout(() => tileEl.classList.remove("wrong"), 260);
                     playTone(220, 0.04, "triangle");
+                    haptic(14);
                 }
 
                 updateHUD();
+                updateGameNote();
 
                 if (state.targetsRemaining === 0) {
                     completeRound();
+                }
+            }
+
+            function updateGameNote() {
+                if (!els.gameNoteText) return;
+                const t = getLang();
+                const hint =
+                    state.sessionRound === 1 &&
+                    state.hits === 0 &&
+                    state.running &&
+                    !state._roundCleared;
+                els.gameNoteText.textContent = state._roundCleared
+                    ? t.roundCleared
+                    : hint
+                      ? t.firstHint
+                      : t.gameNote;
+                const note = els.gameNoteText.closest(".game-note");
+                if (note) {
+                    note.classList.toggle("is-cleared", !!state._roundCleared);
                 }
             }
 
@@ -149,8 +171,12 @@
                 state.bonusSeconds = 0;
                 state.roundWrong = 0;
                 state.flowStreak = 0;
+                state.bestFlowStreak = 0;
                 state.lastRoundWrong = 0;
                 state.targetBias = 0;
+                state._roundCleared = false;
+                state.lastSession = null;
+                els.boardWrapper?.classList.remove("round-clear");
                 updateFlowBadge();
                 state._sessionCloseSent = false;
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };

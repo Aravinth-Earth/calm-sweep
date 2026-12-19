@@ -56,16 +56,28 @@
 
             @keyframes clayTileAway {
                 0% {
-                    transform: scale(1) rotate(0deg);
+                    transform: scale(1);
                     opacity: 1;
                 }
                 35% {
-                    transform: scale(1.1) rotate(2deg);
+                    transform: scale(0.95);
                     opacity: 1;
                 }
                 100% {
-                    transform: scale(0.55) rotate(-6deg);
+                    transform: scale(0.55) rotate(-4deg);
                     opacity: 0;
+                }
+            }
+
+            @keyframes clayRoundClear {
+                0% {
+                    filter: brightness(1);
+                }
+                40% {
+                    filter: brightness(1.04) saturate(1.05);
+                }
+                100% {
+                    filter: brightness(1);
                 }
             }
 

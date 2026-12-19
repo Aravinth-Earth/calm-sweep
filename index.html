@@ -182,6 +182,7 @@
                                 top. Correct taps fade away. Wrong taps add a small
                                 penalty.
                             </p>
+                            <p class="howto-legend" id="modeLegend"></p>
                         </div>
 
                         <p class="footer-note" data-i18n="footerNote">
@@ -230,7 +231,7 @@
 
                         <p class="game-note">
                             <span class="flow-badge" id="flowBadge" hidden></span>
-                            <span data-i18n="gameNote">No rush — take your time.</span>
+                            <span id="gameNoteText" data-i18n="gameNote">Breathe. One tile at a time.</span>
                         </p>
 
                         <div class="game-actions">
@@ -287,9 +288,11 @@
                             </p>
                         </div>
 
+                        <div class="result-card" id="resultCard"></div>
+
                         <div class="results-grid" id="resultsGrid"></div>
 
-                        <div class="actions">
+                        <div class="actions results-actions">
                             <button
                                 id="playAgainBtn"
                                 class="btn btn-primary"
@@ -297,7 +300,13 @@
                             >
                                 <span class="btn-label" id="playAgainBtnLabel" data-i18n="playAgain">Play again</span>
                             </button>
-                            <button id="homeBtn" class="btn" type="button">
+                            <button id="copyResultBtn" class="btn btn-compact" type="button" data-e="calm:copy-result">
+                                <span class="btn-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                                </span>
+                                <span class="btn-label" id="copyResultBtnLabel" data-i18n="copyResult">Copy summary</span>
+                            </button>
+                            <button id="homeBtn" class="btn btn-compact" type="button">
                                 <span class="btn-label" id="homeBtnLabel" data-i18n="home">Home</span>
                             </button>
                         </div>
