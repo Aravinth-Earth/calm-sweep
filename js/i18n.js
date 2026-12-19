@@ -18,6 +18,8 @@
                     difficulty: "easy",
                     grid: DEFAULT_GRID,
                     mode: "color",
+                    format: "classic",
+                    duration: 300,
                     language: inferLanguage(),
                 };
             }
@@ -32,6 +34,8 @@
                             difficulty: state.difficulty,
                             grid: state.grid,
                             mode: state.mode,
+                            format: gameFormat(),
+                            duration: state.duration,
                             language: state.language,
                         }),
                     );
@@ -59,6 +63,52 @@
                     btn.classList.toggle("active", active);
                     btn.setAttribute("aria-pressed", String(active));
                 });
+            }
+
+            function syncFormatButtons() {
+                const buttons = els.formatButtons?.querySelectorAll(
+                    "[data-format]",
+                );
+                buttons?.forEach((btn) => {
+                    const active = btn.dataset.format === gameFormat();
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
+                });
+                const durations = els.durationButtons?.querySelectorAll(
+                    "[data-duration]",
+                );
+                durations?.forEach((btn) => {
+                    const active = Number(btn.dataset.duration) === state.duration;
+                    btn.classList.toggle("active", active);
+                    btn.setAttribute("aria-pressed", String(active));
+                });
+                if (els.durationRow) {
+                    els.durationRow.hidden = gameFormat() !== "timed";
+                }
+                if (els.formatDesc) {
+                    const t = getLang();
+                    els.formatDesc.textContent = isTimedFormat()
+                        ? t.formatTimedDesc
+                        : isNonstopFormat()
+                          ? t.formatNonstopDesc
+                          : t.formatClassicDesc;
+                }
+            }
+
+            function formatLabelFor(format) {
+                const t = getLang();
+                return format === "timed"
+                    ? (t.formatTimed ?? "Timed")
+                    : format === "nonstop"
+                      ? (t.formatNonstop ?? "Non-stop")
+                      : (t.formatClassic ?? "Classic");
+            }
+
+            function durationLabel(seconds) {
+                const mins = Math.round(Number(seconds) / 60);
+                return state.language === "ta"
+                    ? `${mins} நிமிடம்`
+                    : `${mins} min`;
             }
 
             function syncLanguageButtons() {
@@ -98,6 +148,7 @@
                 syncDifficultyButtons();
                 syncLanguageButtons();
                 syncModeButtons();
+                syncFormatButtons();
                 renderLifetimeStats();
                 if (state.target) {
                     renderTarget();

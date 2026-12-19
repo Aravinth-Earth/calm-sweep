@@ -59,6 +59,12 @@
                 difficultyButtons: document.getElementById("difficultyButtons"),
                 languageButtons: document.getElementById("languageButtons"),
                 modeButtons: document.getElementById("modeButtons"),
+                formatButtons: document.getElementById("formatButtons"),
+                formatDesc: document.getElementById("formatDesc"),
+                durationRow: document.getElementById("durationRow"),
+                durationButtons: document.getElementById("durationButtons"),
+                formatStats: document.getElementById("formatStats"),
+                statsFormatTitle: document.getElementById("statsFormatTitle"),
             };
 
             const state = {
@@ -102,6 +108,8 @@
                 _maxRoundWrong: 0,
                 difficulty: "easy",
                 mode: "color",
+                format: "classic",
+                duration: 300,
                 language: 'en',
                 items: [],
                 itemMap: new Map(),
@@ -121,6 +129,24 @@
 
             function isShapeMode() {
                 return state.mode === "shape";
+            }
+
+            function gameFormat() {
+                return state.format === "nonstop" || state.format === "timed"
+                    ? state.format
+                    : "classic";
+            }
+
+            function isNonstopFormat() {
+                return gameFormat() === "nonstop";
+            }
+
+            function isTimedFormat() {
+                return gameFormat() === "timed";
+            }
+
+            function isContinuousFormat() {
+                return gameFormat() !== "classic";
             }
 
             function createShapeSVG(shape, colorHex) {

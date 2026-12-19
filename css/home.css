@@ -11,10 +11,40 @@
                 box-shadow: none;
             }
 
-            .home-copy {
-                display: grid;
-                gap: 12px;
-                min-width: 0;
+            /* Home grows with its content: the card is never clipped behind an
+               inner scrollbar. If content exceeds the screen (e.g. expanded
+               how-to), the outer app area scrolls instead. */
+            body.has-site-frame.home-active > .app {
+                overflow-y: auto;
+                place-items: safe center;
+            }
+            body.home-active .shell:not(.in-game):not(.sub-screen) {
+                height: auto;
+                max-height: none;
+            }
+            body.home-active .shell:not(.in-game):not(.sub-screen) .content {
+                flex: 0 0 auto;
+            }
+            body.home-active .shell:not(.in-game):not(.sub-screen) .screen {
+                height: auto;
+                overflow: visible;
+            }
+
+            /* Mobile reading order: rules, then selectors, then start. */
+            .hero-grid {
+                grid-template-areas:
+                    "howto"
+                    "settings"
+                    "actions";
+            }
+            .hero-grid > .howto {
+                grid-area: howto;
+            }
+            .hero-grid > .settings {
+                grid-area: settings;
+            }
+            .hero-grid > .home-actions {
+                grid-area: actions;
             }
 
             .actions {
@@ -40,17 +70,31 @@
 
             .settings {
                 display: grid;
-                gap: 12px;
+                gap: 10px;
                 margin-top: 2px;
             }
 
             .grid-row,
             .difficulty-row,
             .lang-row,
-            .mode-row {
+            .mode-row,
+            .format-row,
+            .duration-row {
                 display: grid;
-                gap: 6px;
+                grid-template-columns: 96px minmax(0, 1fr);
+                align-items: center;
+                gap: 6px 12px;
                 margin-top: 0;
+            }
+            .settings .stat-label {
+                line-height: 1.15;
+            }
+            .format-row .format-desc {
+                grid-column: 2;
+                margin-top: -2px;
+            }
+            .duration-row[hidden] {
+                display: none;
             }
 
             .stat-label {
@@ -66,7 +110,9 @@
             .grid-buttons,
             .difficulty-buttons,
             .lang-buttons,
-            .mode-buttons {
+            .mode-buttons,
+            .format-buttons,
+            .duration-buttons {
                 display: flex;
                 flex-wrap: wrap;
                 gap: 8px;
@@ -75,7 +121,9 @@
             .grid-buttons .chip,
             .difficulty-buttons .chip,
             .lang-buttons .chip,
-            .mode-buttons .chip {
+            .mode-buttons .chip,
+            .format-buttons .chip,
+            .duration-buttons .chip {
                 min-height: 44px;
                 padding: 0 14px;
                 border-radius: 999px;
@@ -89,7 +137,9 @@
             .grid-buttons .chip:hover,
             .difficulty-buttons .chip:hover,
             .lang-buttons .chip:hover,
-            .mode-buttons .chip:hover {
+            .mode-buttons .chip:hover,
+            .format-buttons .chip:hover,
+            .duration-buttons .chip:hover {
                 border-color: var(--clay-card-edge);
                 color: var(--clay-ink);
                 background: var(--clay-chip);
@@ -97,7 +147,9 @@
             .grid-buttons .chip.active,
             .difficulty-buttons .chip.active,
             .lang-buttons .chip.active,
-            .mode-buttons .chip.active {
+            .mode-buttons .chip.active,
+            .format-buttons .chip.active,
+            .duration-buttons .chip.active {
                 color: var(--clay-ink);
                 background: var(--clay-seg-active);
                 border-color: var(--clay-card-edge);
@@ -105,6 +157,17 @@
                     inset 0 2px 1px var(--clay-hi),
                     inset 0 -2px 2px var(--clay-lo),
                     0 2px 0 var(--clay-edge);
+            }
+
+            .format-desc {
+                margin: 2px 0 0;
+                color: var(--clay-faint);
+                font-size: 0.78rem;
+                font-weight: 600;
+                line-height: 1.45;
+            }
+            .format-desc:empty {
+                display: none;
             }
 
             .howto {
@@ -120,6 +183,27 @@
             .howto .subtle {
                 font-size: 0.92rem;
                 line-height: 1.55;
+            }
+            .howto-summary {
+                cursor: pointer;
+                list-style: none;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                min-height: 28px;
+            }
+            .howto-summary::-webkit-details-marker {
+                display: none;
+            }
+            .howto-summary::after {
+                content: "+";
+                font-size: 1rem;
+                line-height: 1;
+                color: var(--clay-faint);
+            }
+            .howto[open] .howto-summary::after {
+                content: "–";
             }
             .howto-legend {
                 margin: 2px 0 0;
@@ -531,4 +615,53 @@
                 font-size: 0.98rem;
                 font-weight: 800;
                 line-height: 1.3;
+            }
+
+            /* Wide home uses the available width: controls on the left,
+               how-to and the primary action on the right, no wasted column. */
+            @media (min-width: 721px) {
+                .shell:not(.in-game):not(.sub-screen) {
+                    width: min(100% - 2rem, 880px);
+                }
+                .hero-grid {
+                    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+                    grid-template-areas:
+                        "settings howto"
+                        "settings actions";
+                    gap: 12px 18px;
+                    align-items: start;
+                }
+            }
+
+            /* Mid-width tablets: keep each chip row on one line. */
+            @media (min-width: 721px) and (max-width: 899px) {
+                .grid-row,
+                .difficulty-row,
+                .lang-row,
+                .mode-row,
+                .format-row,
+                .duration-row {
+                    grid-template-columns: 82px minmax(0, 1fr);
+                    gap: 6px 10px;
+                }
+                .grid-buttons,
+                .difficulty-buttons,
+                .lang-buttons,
+                .mode-buttons,
+                .format-buttons,
+                .duration-buttons {
+                    gap: 6px;
+                }
+                .settings .stat-label {
+                    font-size: 0.64rem;
+                }
+                .grid-buttons .chip,
+                .difficulty-buttons .chip,
+                .lang-buttons .chip,
+                .mode-buttons .chip,
+                .format-buttons .chip,
+                .duration-buttons .chip {
+                    padding: 0 8px;
+                    font-size: 0.74rem;
+                }
             }

@@ -123,6 +123,25 @@
                 );
             }
 
+            function sessionFormatLabel(session, t) {
+                if (!session) return "";
+                if (
+                    session.format === "timed" ||
+                    session.format === "nonstop" ||
+                    session.format === "classic"
+                ) {
+                    const label = formatLabelFor(session.format);
+                    if (
+                        session.format === "timed" &&
+                        hasNumber(session.duration)
+                    ) {
+                        return `${label} · ${durationLabel(session.duration)}`;
+                    }
+                    return label;
+                }
+                return "";
+            }
+
             function sessionModeLabel(session, t) {
                 if (!session) return "";
                 if (session.mode === "shape") return t.modeShape;
