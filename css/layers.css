@@ -97,18 +97,26 @@
                 flex: 1 1 auto;
                 min-width: 0;
             }
-            .roll-glyph,
-            .roll-refresh {
+            /* One dice, at the right end: the re-roll affordance. It spins
+               for a beat on click while the values change. */
+            .roll-dice {
                 flex: none;
-                width: 18px;
-                height: 18px;
+                width: 22px;
+                height: 22px;
                 display: block;
-            }
-            .roll-glyph {
                 color: var(--clay-ink);
+                transform-origin: 50% 50%;
             }
-            .roll-refresh {
-                color: var(--clay-faint);
+            .roll-line.is-rolling .roll-dice {
+                animation: diceRoll 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+            }
+            @keyframes diceRoll {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
             }
 
             /* First-run layer: the same card as the dialog, on its own. */

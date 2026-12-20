@@ -165,6 +165,12 @@
                 if (!isRandomPick()) return;
                 rollSetup();
                 savePrefs();
+                els.rerollBtn.classList.remove("is-rolling");
+                void els.rerollBtn.offsetWidth;
+                els.rerollBtn.classList.add("is-rolling");
+            });
+            els.rerollBtn?.addEventListener("animationend", () => {
+                els.rerollBtn.classList.remove("is-rolling");
             });
 
             els.helpBtn?.addEventListener("click", () =>
