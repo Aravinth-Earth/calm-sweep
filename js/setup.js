@@ -190,6 +190,37 @@
                 }
             }
 
+            // --- the die ----------------------------------------------------
+
+            // Cube orientation that brings each face to the viewer, in
+            // degrees of rotateX / rotateY. Faces are laid out so opposites
+            // sum to 7 (1-6, 2-5, 3-4).
+            const DIE_ORIENT = {
+                1: [0, 0],
+                2: [-90, 0],
+                3: [0, -90],
+                4: [0, 90],
+                5: [90, 0],
+                6: [0, 180],
+            };
+            let dieSpinX = 0;
+            let dieSpinY = 0;
+
+            // Whole turns are identity, so adding them keeps the landed face
+            // exact while the transition still tumbles through several turns.
+            function spinDie(value) {
+                const cube = document.getElementById("dieCube");
+                if (!cube) return;
+                const n =
+                    value >= 1 && value <= 6
+                        ? Math.round(value)
+                        : randomInt(1, 6);
+                const [bx, by] = DIE_ORIENT[n];
+                dieSpinX = (dieSpinX + 360) % 36000;
+                dieSpinY = (dieSpinY + 360) % 36000;
+                cube.style.transform = `rotateX(${bx + dieSpinX}deg) rotateY(${by + dieSpinY}deg)`;
+            }
+
             // --- language menu --------------------------------------------
 
             function toggleLangMenu(open) {
