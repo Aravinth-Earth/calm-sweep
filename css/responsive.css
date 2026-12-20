@@ -53,7 +53,6 @@
                 }
                 .grid-row,
                 .difficulty-row,
-                .lang-row,
                 .mode-row,
                 .format-row,
                 .duration-row {
@@ -62,7 +61,6 @@
                 }
                 .grid-buttons,
                 .difficulty-buttons,
-                .lang-buttons,
                 .mode-buttons,
                 .format-buttons,
                 .duration-buttons {
@@ -72,21 +70,12 @@
                     font-size: 0.72rem;
                     margin-top: -1px;
                 }
-                .howto {
-                    padding: 10px 12px;
-                    gap: 4px;
-                }
-                .howto .subtle {
-                    font-size: 0.84rem;
-                    line-height: 1.45;
-                }
                 .howto-legend {
                     padding-top: 6px;
                     font-size: 0.72rem;
                 }
                 .grid-buttons .chip,
                 .difficulty-buttons .chip,
-                .lang-buttons .chip,
                 .mode-buttons .chip,
                 .format-buttons .chip,
                 .duration-buttons .chip {
