@@ -42,6 +42,11 @@
                     els.pauseOverlay.classList.add("active");
                     els.resumeBtn?.focus();
                 } else {
+                    if (typeof window.insights === "function")
+                        window.insights(
+                            "calm:resume",
+                            `${state.difficulty}:${state.sessionRound}:${formatCode()}`,
+                        );
                     const focusWasInside = els.pauseOverlay.contains(
                         document.activeElement,
                     );
