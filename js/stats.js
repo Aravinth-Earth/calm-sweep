@@ -108,6 +108,9 @@
                 if (session.mode === "shape" || session.mode === "color") {
                     row.mode = session.mode;
                 }
+                if (typeof session.sound === "boolean") {
+                    row.soundOn = session.sound;
+                }
                 if (
                     session.outcome === "cleared" ||
                     session.outcome === "timeout" ||
@@ -214,6 +217,25 @@
                     totalPlaySeconds:
                         (Number(stats.totalPlaySeconds) || 0) + elapsed,
                     timedHits: (Number(stats.timedHits) || 0) + hits,
+
+                    // Sessions and levels run with sound on vs muted. Rows
+                    // saved before the sound flag existed count in neither.
+                    soundOnPlays:
+                        (Number(stats.soundOnPlays) || 0) +
+                        (row.soundOn === true ? 1 : 0),
+                    soundOnLevels:
+                        (Number(stats.soundOnLevels) || 0) +
+                        (row.soundOn === true
+                            ? Number(session.roundsCleared) || 0
+                            : 0),
+                    soundOffPlays:
+                        (Number(stats.soundOffPlays) || 0) +
+                        (row.soundOn === false ? 1 : 0),
+                    soundOffLevels:
+                        (Number(stats.soundOffLevels) || 0) +
+                        (row.soundOn === false
+                            ? Number(session.roundsCleared) || 0
+                            : 0),
 
                     // Worst wrong-tap / time-lost records
                     maxWrongTapsSession: Math.max(
@@ -547,6 +569,42 @@
         </div>
       `;
                             })
+                            .join("");
+                    }
+                }
+
+                if (els.soundStats) {
+                    const onPlays = Number(stats.soundOnPlays) || 0;
+                    const offPlays = Number(stats.soundOffPlays) || 0;
+                    const onLevels = Number(stats.soundOnLevels) || 0;
+                    const offLevels = Number(stats.soundOffLevels) || 0;
+                    if (empty || onPlays + offPlays === 0) {
+                        els.soundStats.innerHTML = "";
+                        els.soundStats.hidden = true;
+                        if (els.statsSoundTitle) {
+                            els.statsSoundTitle.hidden = true;
+                        }
+                    } else {
+                        els.soundStats.hidden = false;
+                        if (els.statsSoundTitle) {
+                            els.statsSoundTitle.hidden = false;
+                        }
+                        els.soundStats.innerHTML = [
+                            [t.soundOnLabel, onPlays, onLevels],
+                            [t.soundOffLabel, offPlays, offLevels],
+                        ]
+                            .map(
+                                ([label, plays, levels]) => `
+        <div class="stat">
+          <div class="stat-label">${label}</div>
+          <div class="stat-value">${fmtNumber(plays)}</div>
+          <div class="stat-sub">${tpl(t.soundLevelsSub, {
+              levels: fmtNumber(levels),
+              levels_s: levels,
+          })}</div>
+        </div>
+      `,
+                            )
                             .join("");
                     }
                 }

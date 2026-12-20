@@ -153,16 +153,34 @@
                     : `↻ Tiles shuffled — ${remaining} ${t.left}`;
             }
 
+            function tilesShufflingText(remaining) {
+                const t = getLang();
+                return state.language === "ta"
+                    ? `↻ ஓடுகள் கலைக்கப்படும் — ${remaining} ${t.left}`
+                    : `↻ Shuffling — ${remaining} ${t.left}`;
+            }
+
             function clearReshuffleFeedback() {
                 clearTimeout(state._reshuffleTimer);
+                clearTimeout(state._telegraphTimer);
+                state._telegraphTimer = null;
                 state._reshuffling = false;
-                els.boardWrapper?.classList.remove("reshuffling", "tiles-moved");
+                els.boardWrapper?.classList.remove(
+                    "reshuffling",
+                    "tiles-moved",
+                    "shuffle-soon",
+                );
                 els.board?.removeAttribute("aria-busy");
                 els.gameNoteText
                     ?.closest(".game-note")
                     ?.classList.remove("is-shuffled");
             }
 
+            // Announce the shuffle before anything moves. From the moment the
+            // roll decides to shuffle, taps are blocked, open tiles quiver in
+            // place and the note says so; only after the telegraph do the
+            // tiles change cells and fly. The clock is frozen for the warning
+            // as well as for the flight.
             function reshuffleRemainingTiles(originIndex) {
                 const open = state.items.filter((item) => !item.done);
                 if (open.length < 2) return;
@@ -171,6 +189,34 @@
                         window.matchMedia("(prefers-reduced-motion: reduce)")
                             .matches,
                 );
+                const telegraphMs = reduced ? 120 : 320;
+                state._reshuffling = true;
+                els.boardWrapper?.classList.add("reshuffling", "shuffle-soon");
+                els.board?.setAttribute("aria-busy", "true");
+                state.startedAt += telegraphMs;
+                state._roundPausedMs =
+                    (state._roundPausedMs || 0) + telegraphMs;
+                els.gameNoteText.textContent = tilesShufflingText(
+                    state.targetsRemaining,
+                );
+                els.gameNoteText
+                    .closest(".game-note")
+                    ?.classList.add("is-shuffled");
+                playSfx("pick.reroll");
+                clearTimeout(state._telegraphTimer);
+                state._telegraphTimer = setTimeout(() => {
+                    state._telegraphTimer = null;
+                    if (!state.running || state.ended) {
+                        clearReshuffleFeedback();
+                        return;
+                    }
+                    beginReshuffle(originIndex, reduced);
+                }, telegraphMs);
+            }
+
+            function beginReshuffle(originIndex, reduced) {
+                els.boardWrapper?.classList.remove("shuffle-soon");
+                const open = state.items.filter((item) => !item.done);
                 const beat = arcBeatFor(state.levelConfig, reduced);
                 const cols = getBoardDimensions().cols;
                 const oldCell = new Map();
@@ -243,26 +289,21 @@
                     els.boardWrapper?.classList.add("tiles-moved");
                 }
 
-                // Freeze the clock and block taps for the whole beat.
+                // Freeze the clock and keep taps blocked for the whole flight.
                 const pauseMs = Math.max(120, Math.round(maxEnd + 30));
                 state._reshuffling = true;
-                els.boardWrapper?.classList.add("reshuffling");
                 els.board.setAttribute("aria-busy", "true");
                 state.startedAt += pauseMs;
                 state._roundPausedMs = (state._roundPausedMs || 0) + pauseMs;
                 els.gameNoteText.textContent = tilesShuffledText(
                     state.targetsRemaining,
                 );
-                els.gameNoteText
-                    .closest(".game-note")
-                    ?.classList.add("is-shuffled");
-                playSfx("ui.tap");
 
                 clearTimeout(state._reshuffleTimer);
                 state._reshuffleTimer = setTimeout(() => {
                     state._reshuffling = false;
                     els.boardWrapper?.classList.remove("reshuffling", "tiles-moved");
-                    els.board.removeAttribute("aria-busy");
+                    els.board?.removeAttribute("aria-busy");
                     els.gameNoteText
                         .closest(".game-note")
                         ?.classList.remove("is-shuffled");
@@ -570,11 +611,16 @@
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 syncDifficultyButtons();
                 playSfx("session.start");
-                if (typeof window.insights === "function")
+                if (typeof window.insights === "function") {
                     window.insights(
                         "calm:session_start",
                         `${state.difficulty}:${state.mode}:${state.language}:${state.grid}:${formatCode()}:${formatDurationField()}`,
                     );
+                    // Emitted once per game with the game id attached, so a
+                    // level or session can be counted against the sound state
+                    // it actually ran with.
+                    window.insights("calm:sound", state.soundOn ? "on" : "off");
+                }
                 beginRound();
             }
 

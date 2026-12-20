@@ -441,6 +441,7 @@
                     roundReached: state.sessionRound,
                     bestFlowStreak: state.bestFlowStreak,
                     mode: state.mode,
+                    sound: state.soundOn === true,
                     format: gameFormat(),
                     duration: isTimedFormat() ? state.duration : null,
                     difficulty: state.difficulty,

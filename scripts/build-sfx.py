@@ -20,8 +20,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "sfx")
-SR = 32000
-BITRATE = "48k"
+SR = 44100
+BITRATE = "64k"
 
 # --- primitives ---------------------------------------------------------
 
@@ -202,6 +202,7 @@ B5 = 987.77
 CS6 = 1108.73
 E6 = 1318.51
 GS4 = 415.30
+G4 = 392.00
 
 
 def build():
@@ -253,13 +254,15 @@ def build():
         mallet(E5, 190, 75, 0.95, index=1.1, ratio=2.0, attack_ms=2.0)
     )
 
-    # Wrong tap: a soft clay thud (A3 down to E3) with a quiet mid tick so it
-    # still lands on a phone speaker, where everything under 300 Hz is lost.
+    # Wrong tap: two descending ceramic knocks (C#5 into G4) over a short mid
+    # thud. The first build sat at 220 Hz and down, which a phone speaker
+    # barely reproduces, so the cue was inaudible on device.
     sounds["game.wrong"] = fade_edges(
         mix(
             240,
-            (0, thud(220.0, 164.81, 230, 110, 0.9, noise_ms=18.0, noise_lo=180, noise_hi=900)),
-            (0, woodblock(E4, 60, 16, 0.3, seed=19, noise_band=(500, 1600))),
+            (0, thud(392.0, 294.0, 210, 80, 0.72, noise_ms=18.0, noise_lo=260, noise_hi=1500)),
+            (0, woodblock(C5S, 70, 16, 0.5, seed=19, noise_band=(900, 2400))),
+            (42, woodblock(G4, 75, 18, 0.42, seed=23, noise_band=(800, 2200))),
         )
     )
 
@@ -327,10 +330,10 @@ def build():
     )
     sounds["resume"] = fade_edges(
         mix(
-            150,
-            (0, woodblock(E5, 80, 14, 0.65, noise_band=(2000, 4200))),
-            (50, woodblock(GS5, 60, 10, 0.3, noise_band=(2400, 4800))),
-            (0, breath(150, 0.05, 3500)),
+            260,
+            (0, mallet(E5, 200, 95, 0.72, index=1.0, ratio=2.0, attack_ms=2.0)),
+            (60, mallet(GS5, 220, 110, 0.64, index=1.0, ratio=2.0, attack_ms=2.0)),
+            (0, breath(260, 0.06, 5200)),
         )
     )
 
@@ -393,21 +396,22 @@ MASTER = 0.55  # keep in step with SFX_MASTER in js/audio.js
 # measure()): controls sit below actions, which sit below stings. The
 # ordering is the design; the exact numbers only make the gaps repeatable.
 TARGETS = {
-    # Controls 34-46 < actions 50-55 < stings 56-64. Wrong (51) is not weaker
-    # than good (50).
+    # Controls 34-47 < actions 52-56 < stings 58-61. Wrong (52) is not
+    # weaker than good (52), and level clear sits only 6 dB over a good tap
+    # so it reads as a payoff, not a jump in volume.
     "ui.tap": 34.0,
     "select.grid": 35.0,
     "select.difficulty": 35.0,
     "pick.reroll": 41.0,
-    "game.good": 50.0,
-    "game.wrong": 51.0,
-    "round.clear": 62.0,
+    "game.good": 52.0,
+    "game.wrong": 52.0,
+    "round.clear": 58.0,
     "round.next": 55.0,
     "session.start": 56.0,
-    "session.end": 64.0,
-    "timer.warn": 43.0,
-    "pause": 44.0,
-    "resume": 46.0,
+    "session.end": 60.0,
+    "timer.warn": 44.0,
+    "pause": 47.0,
+    "resume": 50.0,
     "flow.ping": 53.0,
 }
 
