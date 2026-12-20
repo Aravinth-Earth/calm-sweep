@@ -103,9 +103,9 @@
             .die-scene {
                 flex: none;
                 display: block;
-                width: var(--die, 30px);
-                height: var(--die, 30px);
-                perspective: 260px;
+                width: var(--die, 22px);
+                height: var(--die, 22px);
+                perspective: 200px;
             }
             .die-tilt {
                 display: block;
@@ -139,7 +139,7 @@
                 backface-visibility: hidden;
                 -webkit-backface-visibility: hidden;
                 transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
-                    translateZ(calc(var(--die, 30px) / 2));
+                    translateZ(calc(var(--die, 22px) / 2));
             }
             .die-f1 {
                 --ry: 0deg;
@@ -162,7 +162,7 @@
             /* Inner filler cube closes the seams left by the rounded faces. */
             .die-core {
                 position: absolute;
-                inset: 2px;
+                inset: 1.5px;
                 transform-style: preserve-3d;
             }
             .die-core .die-face {
@@ -172,7 +172,7 @@
                 backface-visibility: visible;
                 -webkit-backface-visibility: visible;
                 transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
-                    translateZ(calc(var(--die, 30px) / 2 - 2px));
+                    translateZ(calc(var(--die, 22px) / 2 - 1.5px));
             }
             .die-pip {
                 width: 78%;
