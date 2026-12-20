@@ -46,6 +46,20 @@
             .topbar .eyebrow {
                 display: none;
             }
+            .game-only {
+                display: none !important;
+            }
+            .shell.in-game .game-only {
+                display: inline-grid !important;
+            }
+            .icon-btn .icon-moon { display: none; }
+            html[data-theme="light"] .icon-btn .icon-sun { display: none; }
+            html[data-theme="light"] .icon-btn .icon-moon { display: block; }
+            #siteHomeLink { text-decoration: none; }
+            body.in-game > header.site-frame,
+            body.in-game > footer.site-frame-foot {
+                display: none !important;
+            }
 
             .eyebrow {
                 display: inline-flex;

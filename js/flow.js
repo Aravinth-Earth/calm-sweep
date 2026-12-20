@@ -692,6 +692,7 @@
                     "home-active",
                     screen === "home" || screen === "intro",
                 );
+                document.body.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle(
                     "sub-screen",
