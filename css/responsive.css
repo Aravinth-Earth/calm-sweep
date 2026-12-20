@@ -53,7 +53,6 @@
                 }
                 .grid-row,
                 .difficulty-row,
-                .lang-row,
                 .mode-row,
                 .format-row,
                 .duration-row {
@@ -62,7 +61,6 @@
                 }
                 .grid-buttons,
                 .difficulty-buttons,
-                .lang-buttons,
                 .mode-buttons,
                 .format-buttons,
                 .duration-buttons {
@@ -72,21 +70,12 @@
                     font-size: 0.72rem;
                     margin-top: -1px;
                 }
-                .howto {
-                    padding: 10px 12px;
-                    gap: 4px;
-                }
-                .howto .subtle {
-                    font-size: 0.84rem;
-                    line-height: 1.45;
-                }
                 .howto-legend {
                     padding-top: 6px;
                     font-size: 0.72rem;
                 }
                 .grid-buttons .chip,
                 .difficulty-buttons .chip,
-                .lang-buttons .chip,
                 .mode-buttons .chip,
                 .format-buttons .chip,
                 .duration-buttons .chip {
@@ -171,6 +160,10 @@
             .shell.in-game #siteHomeLink { order: 1; }
             .shell.in-game #soundBtn { order: 3; }
             .shell.in-game #gameThemeBtn { order: 4; }
+            /* Help lives in the pause card and language is a device setting,
+               so neither belongs in the compact in-game header. */
+            .shell.in-game .lang-wrap,
+            .shell.in-game #helpBtn { display: none !important; }
             .shell.in-game .topbar .eyebrow {
                 padding: 6px 11px 6px 9px;
                 font-size: 0.62rem;

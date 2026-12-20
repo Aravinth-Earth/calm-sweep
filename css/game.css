@@ -454,6 +454,7 @@
                 display: none !important;
             }
             .pause-card {
+                position: relative;
                 display: grid;
                 gap: 10px;
                 justify-items: center;
@@ -467,6 +468,32 @@
                 box-shadow:
                     0 16px 36px -18px var(--clay-drop),
                     inset 0 1px 0 var(--clay-hi);
+            }
+            .pause-help {
+                position: absolute;
+                top: 6px;
+                right: 6px;
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                min-height: 44px;
+                display: inline-grid;
+                place-items: center;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: var(--clay-soft);
+                cursor: pointer;
+            }
+            .pause-help:hover {
+                background: var(--clay-chip);
+                color: var(--clay-ink);
+            }
+            .pause-help svg {
+                width: 18px;
+                height: 18px;
+                display: block;
             }
             .pause-card h3 {
                 margin: 0;

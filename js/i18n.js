@@ -20,6 +20,7 @@
                     mode: "color",
                     format: "classic",
                     duration: 300,
+                    pick: "random",
                     language: inferLanguage(),
                 };
             }
@@ -36,6 +37,7 @@
                             mode: state.mode,
                             format: gameFormat(),
                             duration: state.duration,
+                            pick: state.pick === "manual" ? "manual" : "random",
                             language: state.language,
                         }),
                     );
@@ -118,16 +120,22 @@
                 buttons?.forEach((btn) => {
                     const active = btn.dataset.language === state.language;
                     btn.classList.toggle("active", active);
-                    btn.setAttribute("aria-pressed", String(active));
+                    if (btn.getAttribute("role") === "menuitemradio") {
+                        btn.setAttribute("aria-checked", String(active));
+                    } else {
+                        btn.setAttribute("aria-pressed", String(active));
+                    }
                 });
             }
 
             function updateModeLegend() {
-                if (!els.modeLegend) return;
+                const nodes = document.querySelectorAll("[data-mode-legend]");
+                if (!nodes.length) return;
                 const t = getLang();
-                els.modeLegend.textContent = isShapeMode()
-                    ? t.legendShape
-                    : t.legendColor;
+                const text = isShapeMode() ? t.legendShape : t.legendColor;
+                nodes.forEach((node) => {
+                    node.textContent = text;
+                });
             }
 
             function applyLanguage() {
@@ -167,6 +175,9 @@
                 }
                 if (typeof updateModeLegend === "function") {
                     updateModeLegend();
+                }
+                if (typeof updateRollLine === "function") {
+                    updateRollLine();
                 }
                 if (typeof updateGameNote === "function") {
                     updateGameNote();

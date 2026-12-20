@@ -30,18 +30,14 @@
                 overflow: visible;
             }
 
-            /* Mobile reading order: rules, then selectors, then start. */
+            /* Mobile reading order: the pick, then start. */
             .hero-grid {
                 grid-template-areas:
-                    "howto"
-                    "settings"
+                    "setup"
                     "actions";
             }
-            .hero-grid > .howto {
-                grid-area: howto;
-            }
-            .hero-grid > .settings {
-                grid-area: settings;
+            .hero-grid > .setup {
+                grid-area: setup;
             }
             .hero-grid > .home-actions {
                 grid-area: actions;
@@ -76,7 +72,6 @@
 
             .grid-row,
             .difficulty-row,
-            .lang-row,
             .mode-row,
             .format-row,
             .duration-row {
@@ -109,7 +104,6 @@
 
             .grid-buttons,
             .difficulty-buttons,
-            .lang-buttons,
             .mode-buttons,
             .format-buttons,
             .duration-buttons {
@@ -120,7 +114,6 @@
 
             .grid-buttons .chip,
             .difficulty-buttons .chip,
-            .lang-buttons .chip,
             .mode-buttons .chip,
             .format-buttons .chip,
             .duration-buttons .chip {
@@ -136,7 +129,6 @@
             }
             .grid-buttons .chip:hover,
             .difficulty-buttons .chip:hover,
-            .lang-buttons .chip:hover,
             .mode-buttons .chip:hover,
             .format-buttons .chip:hover,
             .duration-buttons .chip:hover {
@@ -146,7 +138,6 @@
             }
             .grid-buttons .chip.active,
             .difficulty-buttons .chip.active,
-            .lang-buttons .chip.active,
             .mode-buttons .chip.active,
             .format-buttons .chip.active,
             .duration-buttons .chip.active {
@@ -170,41 +161,6 @@
                 display: none;
             }
 
-            .howto {
-                display: grid;
-                gap: 6px;
-                margin-top: 2px;
-                padding: 13px 15px;
-                border-radius: 20px;
-                background: var(--clay-surface-soft);
-                border: 1px solid var(--clay-card-edge);
-                box-shadow: inset 0 1px 0 var(--clay-hi);
-            }
-            .howto .subtle {
-                font-size: 0.92rem;
-                line-height: 1.55;
-            }
-            .howto-summary {
-                cursor: pointer;
-                list-style: none;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 8px;
-                min-height: 28px;
-            }
-            .howto-summary::-webkit-details-marker {
-                display: none;
-            }
-            .howto-summary::after {
-                content: "+";
-                font-size: 1rem;
-                line-height: 1;
-                color: var(--clay-faint);
-            }
-            .howto[open] .howto-summary::after {
-                content: "–";
-            }
             .howto-legend {
                 margin: 2px 0 0;
                 padding-top: 8px;
@@ -618,16 +574,14 @@
             }
 
             /* Wide home uses the available width: controls on the left,
-               how-to and the primary action on the right, no wasted column. */
+               the primary action on the right, no wasted column. */
             @media (min-width: 721px) {
                 .shell:not(.in-game):not(.sub-screen) {
                     width: min(100% - 2rem, 880px);
                 }
                 .hero-grid {
                     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-                    grid-template-areas:
-                        "settings howto"
-                        "settings actions";
+                    grid-template-areas: "setup actions";
                     gap: 12px 18px;
                     align-items: start;
                 }
@@ -637,7 +591,6 @@
             @media (min-width: 721px) and (max-width: 899px) {
                 .grid-row,
                 .difficulty-row,
-                .lang-row,
                 .mode-row,
                 .format-row,
                 .duration-row {
@@ -646,7 +599,6 @@
                 }
                 .grid-buttons,
                 .difficulty-buttons,
-                .lang-buttons,
                 .mode-buttons,
                 .format-buttons,
                 .duration-buttons {
@@ -657,7 +609,6 @@
                 }
                 .grid-buttons .chip,
                 .difficulty-buttons .chip,
-                .lang-buttons .chip,
                 .mode-buttons .chip,
                 .format-buttons .chip,
                 .duration-buttons .chip {
