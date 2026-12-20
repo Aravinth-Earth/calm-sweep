@@ -23,14 +23,14 @@
             const SFX_TABLE = {
                 "ui.tap": {
                     file: "ui-tap",
-                    gain: 0.25,
+                    gain: 0.21,
                     gap: 45,
                     vibe: 8,
-                    fallback: [554, 30, "sine"],
+                    fallback: [523, 30, "sine"],
                 },
                 "pick.reroll": {
                     file: "pick-reroll",
-                    gain: 0.27,
+                    gain: 0.29,
                     gap: 250,
                     vibe: [8, 24, 8],
                     fallback: [494, 40, "sine"],
@@ -39,35 +39,35 @@
                 // (see SELECT_STEPS) so the control's value is audible.
                 "select.grid": {
                     file: "select-grid",
-                    gain: 0.19,
+                    gain: 0.18,
                     gap: 60,
                     vibe: 6,
                     fallback: [659, 30, "sine"],
                 },
                 "select.difficulty": {
                     file: "select-difficulty",
-                    gain: 0.18,
+                    gain: 0.20,
                     gap: 80,
                     vibe: [8, 20, 8],
                     fallback: [494, 40, "sine"],
                 },
                 "game.good": {
                     file: "game-good",
-                    gain: 0.46,
+                    gain: 0.28,
                     gap: 35,
                     vibe: 8,
                     fallback: [659, 30, "sine"],
                 },
                 "game.wrong": {
                     file: "game-wrong",
-                    gain: 0.70,
+                    gain: 0.50,
                     gap: 60,
                     vibe: [14, 40, 20],
-                    fallback: [392, 50, "triangle"],
+                    fallback: [440, 60, "sine"],
                 },
                 "round.clear": {
                     file: "round-clear",
-                    gain: 0.21,
+                    gain: 0.50,
                     gap: 300,
                     duck: 0.12,
                     vibe: [12, 60, 12, 60, 20],
@@ -75,7 +75,7 @@
                 },
                 "round.next": {
                     file: "round-next",
-                    gain: 0.28,
+                    gain: 0.37,
                     gap: 200,
                     duck: 0.1,
                     vibe: [10, 50, 16],
@@ -83,7 +83,7 @@
                 },
                 "session.start": {
                     file: "session-start",
-                    gain: 0.26,
+                    gain: 0.50,
                     gap: 400,
                     duck: 0.12,
                     vibe: [16, 60, 16],
@@ -91,7 +91,7 @@
                 },
                 "session.end": {
                     file: "session-end",
-                    gain: 0.24,
+                    gain: 0.68,
                     gap: 500,
                     duck: 0.16,
                     vibe: [20, 80, 20, 80, 30],
@@ -99,14 +99,14 @@
                 },
                 "timer.warn": {
                     file: "timer-warn",
-                    gain: 0.50,
+                    gain: 0.28,
                     gap: 400,
                     vibe: 0,
-                    fallback: [554, 25, "sine"],
+                    fallback: [523, 30, "sine"],
                 },
                 "pause": {
                     file: "pause",
-                    gain: 0.28,
+                    gain: 0.53,
                     gap: 150,
                     duck: 0.09,
                     vibe: 14,
@@ -114,14 +114,14 @@
                 },
                 "resume": {
                     file: "resume",
-                    gain: 0.26,
+                    gain: 0.34,
                     gap: 150,
                     vibe: 6,
-                    fallback: [659, 60, "sine"],
+                    fallback: [659, 50, "sine"],
                 },
                 "flow.ping": {
                     file: "flow-ping",
-                    gain: 0.28,
+                    gain: 0.27,
                     gap: 1500,
                     vibe: [8, 30, 14],
                     fallback: [1318, 30, "sine"],
@@ -131,14 +131,15 @@
             // Playback-rate and gain steps for the progressive select cues,
             // both in E major pentatonic. Grid climbs E5..C#6 (brighter and
             // shorter); difficulty sinks B4..E4 (darker, longer, heavier).
+            // The gain leans are gentle so the steps stay calm.
             const SELECT_STEPS = {
                 grid: {
                     rates: [1.0, 1.122, 1.26, 1.498, 1.682],
-                    gains: [1.0, 1.08, 1.15, 1.24, 1.33],
+                    gains: [1.0, 1.04, 1.08, 1.12, 1.16],
                 },
                 difficulty: {
-                    rates: [1.0, 0.841, 0.749, 0.667],
-                    gains: [1.0, 1.1, 1.22, 1.35],
+                    rates: [1.0, 0.749, 0.63, 0.561],
+                    gains: [1.0, 1.06, 1.12, 1.18],
                 },
             };
 
