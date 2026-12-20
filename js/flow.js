@@ -669,6 +669,7 @@
                 }
                 const shell = document.querySelector(".shell");
                 document.body.classList.toggle("home-active", screen === "home");
+                document.body.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle(
                     "sub-screen",
