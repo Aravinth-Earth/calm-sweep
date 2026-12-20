@@ -166,26 +166,23 @@
                                 <div class="pick-row">
                                     <span class="stat-label" id="pickLabel" data-i18n="pickLabel">Pick</span>
                                     <div class="pick-controls">
-                                        <div class="pick-buttons" id="pickButtons" role="group" aria-labelledby="pickLabel">
-                                            <button class="chip pick-btn active" data-pick="random" data-e="calm:pick-random" type="button" aria-pressed="true" data-i18n="pickRandom">Random</button>
-                                            <button class="chip pick-btn" data-pick="manual" data-e="calm:pick-manual" type="button" aria-pressed="false" data-i18n="pickManual">Manual</button>
+                                        <div class="seg" id="pickButtons" role="group" aria-labelledby="pickLabel">
+                                            <button class="seg-btn active" data-pick="random" data-e="calm:pick-random" type="button" aria-pressed="true" data-i18n="pickRandom">Random</button>
+                                            <button class="seg-btn" data-pick="manual" data-e="calm:pick-manual" type="button" aria-pressed="false" data-i18n="pickManual">Manual</button>
                                         </div>
-                                        <button
-                                            id="rerollBtn"
-                                            class="icon-btn reroll-btn"
-                                            type="button"
-                                            aria-label="Roll again"
-                                            data-i18n-aria="reroll"
-                                            data-e="calm:reroll"
-                                        >
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>
-                                        </button>
                                     </div>
                                 </div>
-                                <p class="roll-line" id="rollLine" aria-live="polite">
-                                    <span class="roll-glyph" aria-hidden="true">🎲</span>
-                                    <span id="rollText"></span>
-                                </p>
+                                <button
+                                    id="rerollBtn"
+                                    class="roll-line"
+                                    type="button"
+                                    data-e="calm:reroll"
+                                >
+                                    <svg class="roll-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>
+                                    <span class="roll-text" id="rollText"></span>
+                                    <svg class="roll-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+                                </button>
+                                <span class="sr-only" id="rollStatus" role="status" aria-live="polite"></span>
                                 <div class="settings" id="manualPanel" hidden>
                                 <div class="grid-row">
                                     <span class="stat-label" id="gridLabel" data-i18n="boardSize">Board size</span>

@@ -27,7 +27,15 @@
             }
 
             function updateRollLine() {
-                if (els.rollText) els.rollText.textContent = rollSummaryText();
+                const text = rollSummaryText();
+                if (els.rollText) els.rollText.textContent = text;
+                if (els.rerollBtn) {
+                    els.rerollBtn.setAttribute(
+                        "aria-label",
+                        `${getLang().reroll}: ${text}`,
+                    );
+                }
+                if (els.rollStatus) els.rollStatus.textContent = text;
             }
 
             function syncPickButtons() {

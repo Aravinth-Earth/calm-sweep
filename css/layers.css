@@ -2,7 +2,6 @@
                language menu and the How-to-play dialog. */
 
             .roll-line[hidden],
-            .reroll-btn[hidden],
             .lang-menu[hidden],
             .intro-overlay[hidden],
             .settings[hidden] {
@@ -15,7 +14,7 @@
                 align-content: start;
             }
 
-            /* Pick row: label, Random/Manual chips + dice re-roll. */
+            /* Pick row: label + Random/Manual segmented toggle. */
             .pick-row {
                 display: grid;
                 grid-template-columns: 96px minmax(0, 1fr);
@@ -28,24 +27,51 @@
                 align-items: center;
                 gap: 8px;
             }
-            .pick-buttons {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px;
+            .seg {
+                display: inline-flex;
+                gap: 4px;
+                padding: 4px;
+                border-radius: 999px;
+                background: var(--clay-chip);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow: inset 0 2px 1px var(--clay-lo);
             }
-            .reroll-btn {
-                flex: none;
-                width: 44px;
-                height: 44px;
-                min-width: 44px;
+            .seg-btn {
                 min-height: 44px;
+                padding: 0 18px;
+                border: 0;
+                border-radius: 999px;
+                background: transparent;
+                color: var(--clay-soft);
+                font: 700 0.84rem/1 var(--font-sans);
+                cursor: pointer;
+                transition:
+                    background-color 150ms ease,
+                    color 150ms ease,
+                    box-shadow 150ms ease,
+                    transform 150ms ease;
+            }
+            .seg-btn:hover {
+                color: var(--clay-ink);
+            }
+            .seg-btn.active {
+                background: linear-gradient(
+                    160deg,
+                    var(--clay-btn-a),
+                    var(--clay-btn-b)
+                );
+                color: var(--clay-btn-text);
+                box-shadow:
+                    inset 0 2px 1px var(--clay-hi),
+                    0 2px 0 var(--clay-edge);
             }
 
-            /* The roll as an FYI line: one row, dice glyph, resolved values. */
+            /* The roll is the only dice: one button that re-rolls. */
             .roll-line {
                 display: flex;
                 align-items: center;
                 gap: 8px;
+                width: 100%;
                 margin: 0;
                 padding: 10px 14px;
                 border-radius: 16px;
@@ -53,14 +79,36 @@
                 border: 1px solid var(--clay-card-edge);
                 box-shadow: inset 0 1px 0 var(--clay-hi);
                 color: var(--clay-ink);
-                font-size: 0.86rem;
-                font-weight: 700;
-                line-height: 1.3;
+                font: 700 0.86rem/1.3 var(--font-sans);
+                text-align: left;
+                cursor: pointer;
+                transition:
+                    background-color 150ms ease,
+                    transform 150ms ease,
+                    box-shadow 150ms ease;
+            }
+            .roll-line:hover {
+                background: var(--clay-seg-active);
+            }
+            .roll-line:active {
+                transform: translateY(1px);
+            }
+            .roll-text {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            .roll-glyph,
+            .roll-refresh {
+                flex: none;
+                width: 18px;
+                height: 18px;
+                display: block;
             }
             .roll-glyph {
-                flex: none;
-                font-size: 1rem;
-                line-height: 1;
+                color: var(--clay-ink);
+            }
+            .roll-refresh {
+                color: var(--clay-faint);
             }
 
             /* First-run layer: the same card as the dialog, on its own. */
@@ -225,9 +273,11 @@
                     grid-template-columns: 68px minmax(0, 1fr);
                     gap: 5px 8px;
                 }
-                .pick-controls,
-                .pick-buttons {
+                .pick-controls {
                     gap: 5px;
+                }
+                .seg-btn {
+                    padding: 0 14px;
                 }
                 .roll-line {
                     font-size: 0.8rem;
