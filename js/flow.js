@@ -487,8 +487,18 @@
                     const continuous =
                         session.format === "timed" ||
                         session.format === "nonstop";
-                    const formatLine = continuous
-                        ? `${formatLabelFor(session.format)}${session.format === "timed" ? ` · ${durationLabel(session.duration)}` : ""}${hasNumber(session.best) ? ` · ${t.bestLevels} ${fmtNumber(session.best)}` : ""}`
+                    // The resolved setup this session actually ran: grid is
+                    // already in the reached line, so this adds difficulty,
+                    // format and mode. Best-score keys use the same values.
+                    const setupLine = [
+                        sessionDifficultyLabel(session, t),
+                        sessionFormatLabel(session, t),
+                        sessionModeLabel(session, t),
+                    ]
+                        .filter(Boolean)
+                        .join(" · ");
+                    const bestLine = hasNumber(session.best)
+                        ? `${t.bestLevels} ${fmtNumber(session.best)}`
                         : "";
                     const brand = continuous
                         ? `${t.title} · ${formatLabelFor(session.format)}`
@@ -505,7 +515,8 @@
         <p class="result-card-score">${fmtNumber(cleared)}</p>
         <p class="result-card-unit">${unit}</p>
         ${reached ? `<p class="result-card-meta"><span class="result-meta-line">${reached}</span></p>` : ""}
-        ${formatLine ? `<p class="result-card-meta"><span class="result-meta-line">${formatLine}</span></p>` : ""}
+        ${setupLine ? `<p class="result-card-meta"><span class="result-meta-line">${setupLine}</span></p>` : ""}
+        ${bestLine ? `<p class="result-card-meta"><span class="result-meta-line">${bestLine}</span></p>` : ""}
         ${recordTagHtml(records.levels ? t.recordMostLevels : "", "good")}
         ${flow}
       `;
@@ -646,20 +657,29 @@
 
             function showScreen(screen) {
                 if (screen !== "game") closeLevelBreak();
-                const screens = [els.home, els.gameWrap, els.results, els.stats];
+                const screens = [
+                    els.intro,
+                    els.home,
+                    els.gameWrap,
+                    els.results,
+                    els.stats,
+                ];
                 for (const el of screens) {
+                    if (!el) continue;
                     el.classList.remove("active");
                     el.hidden = true;
                 }
 
                 const next =
-                    screen === "home"
-                        ? els.home
-                        : screen === "game"
-                          ? els.gameWrap
-                          : screen === "results"
-                            ? els.results
-                            : els.stats;
+                    screen === "intro"
+                        ? els.intro
+                        : screen === "home"
+                          ? els.home
+                          : screen === "game"
+                            ? els.gameWrap
+                            : screen === "results"
+                              ? els.results
+                              : els.stats;
                 next.hidden = false;
                 next.classList.add("active");
                 if (screen !== "game") {
@@ -668,7 +688,10 @@
                     els.statsToggleBtn?.setAttribute("aria-expanded", "false");
                 }
                 const shell = document.querySelector(".shell");
-                document.body.classList.toggle("home-active", screen === "home");
+                document.body.classList.toggle(
+                    "home-active",
+                    screen === "home" || screen === "intro",
+                );
                 shell?.classList.toggle("in-game", screen === "game");
                 shell?.classList.toggle(
                     "sub-screen",

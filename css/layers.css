@@ -1,0 +1,242 @@
+            /* Layered home: first-run intro, the Random/Manual pick row, the
+               language menu and the How-to-play dialog. */
+
+            .roll-line[hidden],
+            .reroll-btn[hidden],
+            .lang-menu[hidden],
+            .intro-overlay[hidden],
+            .settings[hidden] {
+                display: none !important;
+            }
+
+            .setup {
+                display: grid;
+                gap: 10px;
+                align-content: start;
+            }
+
+            /* Pick row: label, Random/Manual chips + dice re-roll. */
+            .pick-row {
+                display: grid;
+                grid-template-columns: 96px minmax(0, 1fr);
+                align-items: center;
+                gap: 6px 12px;
+            }
+            .pick-controls {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+            .pick-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .reroll-btn {
+                flex: none;
+                width: 44px;
+                height: 44px;
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            /* The roll as an FYI line: one row, dice glyph, resolved values. */
+            .roll-line {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 0;
+                padding: 10px 14px;
+                border-radius: 16px;
+                background: var(--clay-surface-soft);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow: inset 0 1px 0 var(--clay-hi);
+                color: var(--clay-ink);
+                font-size: 0.86rem;
+                font-weight: 700;
+                line-height: 1.3;
+            }
+            .roll-glyph {
+                flex: none;
+                font-size: 1rem;
+                line-height: 1;
+            }
+
+            /* First-run layer: the same card as the dialog, on its own. */
+            .intro-screen.active {
+                display: grid;
+                align-content: center;
+                justify-items: stretch;
+                gap: 12px;
+            }
+            .intro-card {
+                display: grid;
+                gap: 12px;
+                padding: 20px;
+                border-radius: 22px;
+            }
+            .intro-title {
+                margin: 0;
+                color: var(--clay-ink);
+                font-size: 1.3rem;
+                font-weight: 800;
+                letter-spacing: -0.01em;
+                line-height: 1.2;
+            }
+            .intro-body {
+                font-size: 0.98rem;
+                line-height: 1.6;
+            }
+            .intro-go {
+                width: 100%;
+                min-height: 54px;
+                border-radius: 20px;
+                font-size: 1rem;
+            }
+
+            /* Topbar language picker. */
+            .lang-wrap {
+                position: relative;
+                display: inline-flex;
+            }
+            .lang-menu {
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 0;
+                z-index: 30;
+                min-width: 152px;
+                display: grid;
+                gap: 4px;
+                padding: 6px;
+                border-radius: 16px;
+                background: var(--clay-card);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow:
+                    0 14px 30px -16px var(--clay-drop),
+                    inset 0 1px 0 var(--clay-hi);
+            }
+            .lang-option {
+                min-height: 44px;
+                padding: 0 14px;
+                border: 0;
+                border-radius: 12px;
+                background: transparent;
+                color: var(--clay-soft);
+                font: 700 0.9rem/1 var(--font-sans);
+                text-align: left;
+                cursor: pointer;
+            }
+            .lang-option:hover {
+                background: var(--clay-chip);
+                color: var(--clay-ink);
+            }
+            .lang-option.active {
+                background: var(--clay-seg-active);
+                color: var(--clay-ink);
+            }
+
+            /* How-to-play dialog (topbar ? and pause ?). */
+            .intro-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 60;
+                display: grid;
+                place-items: center;
+                padding: 16px;
+                background: var(--clay-veil);
+                backdrop-filter: blur(3px);
+                -webkit-backdrop-filter: blur(3px);
+            }
+            .intro-dialog-card {
+                position: relative;
+                display: grid;
+                gap: 12px;
+                width: min(100%, 420px);
+                max-height: min(84vh, 560px);
+                overflow: auto;
+                padding: 22px 20px 16px;
+                border-radius: 22px;
+                background: var(--clay-card);
+                border: 1px solid var(--clay-card-edge);
+                box-shadow:
+                    0 18px 40px -20px var(--clay-drop),
+                    inset 0 1px 0 var(--clay-hi);
+            }
+            .intro-close {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                width: 44px;
+                height: 44px;
+                display: inline-grid;
+                place-items: center;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: var(--clay-soft);
+                cursor: pointer;
+            }
+            .intro-close:hover {
+                background: var(--clay-chip);
+                color: var(--clay-ink);
+            }
+            .intro-close svg {
+                width: 18px;
+                height: 18px;
+                display: block;
+            }
+            .intro-dialog-card .intro-title {
+                padding-right: 44px;
+            }
+            .intro-dialog-actions {
+                display: grid;
+                gap: 4px;
+                justify-items: stretch;
+                margin-top: 2px;
+            }
+            .intro-dialog-actions .btn {
+                min-height: 48px;
+            }
+            .link-btn {
+                min-height: 44px;
+                padding: 0 8px;
+                border: 0;
+                border-radius: 12px;
+                background: transparent;
+                color: var(--clay-soft);
+                font: 600 0.82rem/1.2 var(--font-sans);
+                text-decoration: underline;
+                text-underline-offset: 0.15em;
+                cursor: pointer;
+            }
+            .link-btn:hover {
+                color: var(--clay-ink);
+            }
+            .link-btn:disabled {
+                opacity: 0.75;
+                text-decoration: none;
+                cursor: default;
+            }
+
+            @media (max-width: 720px) {
+                .pick-row {
+                    grid-template-columns: 68px minmax(0, 1fr);
+                    gap: 5px 8px;
+                }
+                .pick-controls,
+                .pick-buttons {
+                    gap: 5px;
+                }
+                .roll-line {
+                    font-size: 0.8rem;
+                    padding: 8px 12px;
+                }
+                .intro-card {
+                    padding: 16px;
+                }
+                .intro-title {
+                    font-size: 1.15rem;
+                }
+            }

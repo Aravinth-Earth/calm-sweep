@@ -30,18 +30,14 @@
                 overflow: visible;
             }
 
-            /* Mobile reading order: rules, then selectors, then start. */
+            /* Mobile reading order: the pick, then start. */
             .hero-grid {
                 grid-template-areas:
-                    "howto"
-                    "settings"
+                    "setup"
                     "actions";
             }
-            .hero-grid > .howto {
-                grid-area: howto;
-            }
-            .hero-grid > .settings {
-                grid-area: settings;
+            .hero-grid > .setup {
+                grid-area: setup;
             }
             .hero-grid > .home-actions {
                 grid-area: actions;
@@ -618,16 +614,14 @@
             }
 
             /* Wide home uses the available width: controls on the left,
-               how-to and the primary action on the right, no wasted column. */
+               the primary action on the right, no wasted column. */
             @media (min-width: 721px) {
                 .shell:not(.in-game):not(.sub-screen) {
                     width: min(100% - 2rem, 880px);
                 }
                 .hero-grid {
                     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-                    grid-template-areas:
-                        "settings howto"
-                        "settings actions";
+                    grid-template-areas: "setup actions";
                     gap: 12px 18px;
                     align-items: start;
                 }

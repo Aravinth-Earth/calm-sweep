@@ -1,6 +1,7 @@
             const STORAGE_KEY = "calmSweepStats.v1";
             const PREFS_KEY = "calmSweepPrefs.v1";
             const BEST_KEY = "calmSweepBest.v1";
+            const INTRO_KEY = "calmSweepIntro.v1";
             const TIMED_DURATIONS = [60, 180, 300];
             const ROUND_SECONDS = 60;
             // How long the round-clear receipt stays on the note row before
@@ -90,6 +91,16 @@
                     howToPlay: "How to play",
                     howToPlayBody:
                         "Tap only the symbols that match the target shown at the top. Correct taps fade away. Wrong taps add a small penalty.",
+                    pickLabel: "Pick",
+                    pickRandom: "Random",
+                    pickManual: "Manual",
+                    reroll: "Roll again",
+                    rollLabel: "Random pick",
+                    introContinue: "Continue",
+                    gotIt: "Got it",
+                    close: "Close",
+                    introReset: "Show on next launch",
+                    introResetDone: "Shown on next launch",
                     footerNote:
                         "Inspired by attention-style scanning mechanics for play and practice. Not a clinical assessment.",
                     localStats: "Local stats",
@@ -288,6 +299,16 @@
                     howToPlay: "எப்படி விளையாடுவது",
                     howToPlayBody:
                         "மேலே காட்டப்படும் இலக்குடன் பொருந்தும் குறிகளை மட்டுமே தட்டவும். சரியான தட்டல்கள் மறையும். தவறான தட்டல்கள் சிறிய தண்டனை தரும்.",
+                    pickLabel: "தேர்வு",
+                    pickRandom: "குலுக்கல்",
+                    pickManual: "கைமுறை",
+                    reroll: "மீண்டும் குலுக்கு",
+                    rollLabel: "குலுக்கல் தேர்வு",
+                    introContinue: "தொடரவும்",
+                    gotIt: "புரிந்தது",
+                    close: "மூடு",
+                    introReset: "அடுத்த முறை காட்டு",
+                    introResetDone: "அடுத்த முறை காட்டப்படும்",
                     footerNote:
                         "கவனம் சார்ந்த ஸ்கேனிங் விளையாட்டின் ஊக்கத்தில், விளையாட்டு மற்றும் பயிற்சிக்காக மட்டுமே. இது மருத்துவ மதிப்பீடு அல்ல.",
                     localStats: "உள்ளூர் புள்ளிவிவரங்கள்",

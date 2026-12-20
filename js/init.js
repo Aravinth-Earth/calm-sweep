@@ -136,8 +136,79 @@
                 .forEach((button) => {
                     button.addEventListener("click", () => {
                         setLanguage(button.dataset.language);
+                        toggleLangMenu(false);
+                        els.langBtn?.focus();
                     });
                 });
+
+            els.langBtn?.addEventListener("click", () => {
+                toggleLangMenu();
+            });
+            document.addEventListener("click", (event) => {
+                if (!els.langMenu || els.langMenu.hidden) return;
+                if (
+                    els.langBtn?.contains(event.target) ||
+                    els.langMenu.contains(event.target)
+                )
+                    return;
+                toggleLangMenu(false);
+            });
+
+            els.pickButtons
+                ?.querySelectorAll("[data-pick]")
+                .forEach((button) => {
+                    button.addEventListener("click", () => {
+                        setPick(button.dataset.pick);
+                    });
+                });
+            els.rerollBtn?.addEventListener("click", () => {
+                if (!isRandomPick()) return;
+                rollSetup();
+                savePrefs();
+            });
+
+            els.helpBtn?.addEventListener("click", () =>
+                openIntroDialog(els.helpBtn),
+            );
+            els.pauseHelpBtn?.addEventListener("click", () =>
+                openIntroDialog(els.pauseHelpBtn),
+            );
+            els.introStartBtn?.addEventListener("click", () => {
+                markIntroSeen();
+                showScreen("home");
+            });
+            els.introCloseBtn?.addEventListener("click", closeIntroDialog);
+            els.introGotItBtn?.addEventListener("click", closeIntroDialog);
+            els.introResetBtn?.addEventListener("click", () => {
+                clearIntroSeen();
+                els.introResetBtn.disabled = true;
+                els.introResetBtn.textContent = getLang().introResetDone;
+            });
+            els.introDialog?.addEventListener("click", (event) => {
+                if (event.target === els.introDialog) closeIntroDialog();
+            });
+            document.addEventListener("keydown", (event) => {
+                if (els.introDialog && !els.introDialog.hidden) {
+                    if (event.key === "Escape") {
+                        event.preventDefault();
+                        closeIntroDialog();
+                        return;
+                    }
+                    if (event.key === "Tab") {
+                        trapIntroDialogFocus(event);
+                        return;
+                    }
+                    return;
+                }
+                if (
+                    event.key === "Escape" &&
+                    els.langMenu &&
+                    !els.langMenu.hidden
+                ) {
+                    toggleLangMenu(false);
+                    els.langBtn?.focus();
+                }
+            });
 
             els.modeButtons
                 ?.querySelectorAll("[data-mode]")
@@ -249,17 +320,21 @@
                 prefs.language === "ta" || prefs.language === "en"
                     ? prefs.language
                     : inferLanguage();
+            state.pick = prefs.pick === "manual" ? "manual" : "random";
             applyLanguage();
             syncGridButtons();
             syncDifficultyButtons();
             syncLanguageButtons();
             syncModeButtons();
             syncFormatButtons();
+            syncPickButtons();
+            if (isRandomPick()) {
+                rollSetup();
+            } else {
+                updateRollLine();
+            }
             renderLifetimeStats();
             document.body.classList.add("home-active");
-            const howto = document.querySelector(".howto");
-            if (howto) {
-                howto.open = window.matchMedia("(min-width: 721px)").matches;
-            }
             state.target = chooseTarget();
             renderTarget();
+            showScreen(introSeen() ? "home" : "intro");

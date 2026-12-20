@@ -25,6 +25,7 @@
         <link rel="stylesheet" href="css/board.css" />
         <link rel="stylesheet" href="css/tiles.css" />
         <link rel="stylesheet" href="css/animations.css" />
+        <link rel="stylesheet" href="css/layers.css" />
         <link rel="stylesheet" href="css/responsive.css" />
         <link rel="stylesheet" href="/assets/a11y.css">
     <link rel="stylesheet" href="/assets/themes.css" />
@@ -84,6 +85,35 @@
                 <header class="topbar">
                     <div class="topbar-bar">
                         <div class="eyebrow" data-i18n="eyebrow">Calm attention game</div>
+                        <div class="lang-wrap">
+                            <button
+                                id="langBtn"
+                                class="icon-btn"
+                                type="button"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="langMenu"
+                                aria-label="Language"
+                                data-i18n-aria="language"
+                                data-e="calm:lang-menu"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                            </button>
+                            <div id="langMenu" class="lang-menu" role="menu" aria-labelledby="langBtn" hidden>
+                                <button class="lang-option active" role="menuitemradio" aria-checked="true" data-language="en" data-e="calm:lang-en" type="button" data-i18n="languageEnglish">English</button>
+                                <button class="lang-option" role="menuitemradio" aria-checked="false" data-language="ta" data-e="calm:lang-ta" type="button" lang="ta" data-i18n="languageTamil">தமிழ்</button>
+                            </div>
+                        </div>
+                        <button
+                            id="helpBtn"
+                            class="icon-btn"
+                            type="button"
+                            aria-label="How to play"
+                            data-i18n-aria="howToPlay"
+                            data-e="calm:howto"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.1-2.6 3.9"/><path d="M12 17.4h.01"/></svg>
+                        </button>
                         <button
                             id="soundBtn"
                             class="icon-btn"
@@ -110,18 +140,53 @@
                 </header>
 
                 <section class="content">
+                    <section id="intro" hidden class="screen intro-screen" aria-labelledby="introTitle">
+                        <div class="intro-card panel">
+                            <h2 id="introTitle" class="intro-title" data-i18n="howToPlay">How to play</h2>
+                            <p class="subtle intro-body" data-i18n="howToPlayBody">
+                                Tap only the symbols that match the target shown at the
+                                top. Correct taps fade away. Wrong taps add a small
+                                penalty.
+                            </p>
+                            <p class="howto-legend" data-mode-legend></p>
+                            <button
+                                id="introStartBtn"
+                                class="btn btn-primary intro-go"
+                                type="button"
+                                data-e="calm:intro-start"
+                            >
+                                <span class="btn-label" data-i18n="introContinue">Continue</span>
+                            </button>
+                        </div>
+                    </section>
+
                     <section id="home" class="screen home active panel hero" aria-label="Session setup">
                         <div class="hero-grid">
-                            <details class="howto panel" open>
-                                <summary class="stat-label howto-summary" data-i18n="howToPlay">How to play</summary>
-                                <p class="subtle" data-i18n="howToPlayBody">
-                                    Tap only the symbols that match the target shown at the
-                                    top. Correct taps fade away. Wrong taps add a small
-                                    penalty.
+                            <div class="setup">
+                                <div class="pick-row">
+                                    <span class="stat-label" id="pickLabel" data-i18n="pickLabel">Pick</span>
+                                    <div class="pick-controls">
+                                        <div class="pick-buttons" id="pickButtons" role="group" aria-labelledby="pickLabel">
+                                            <button class="chip pick-btn active" data-pick="random" data-e="calm:pick-random" type="button" aria-pressed="true" data-i18n="pickRandom">Random</button>
+                                            <button class="chip pick-btn" data-pick="manual" data-e="calm:pick-manual" type="button" aria-pressed="false" data-i18n="pickManual">Manual</button>
+                                        </div>
+                                        <button
+                                            id="rerollBtn"
+                                            class="icon-btn reroll-btn"
+                                            type="button"
+                                            aria-label="Roll again"
+                                            data-i18n-aria="reroll"
+                                            data-e="calm:reroll"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="roll-line" id="rollLine" aria-live="polite">
+                                    <span class="roll-glyph" aria-hidden="true">🎲</span>
+                                    <span id="rollText"></span>
                                 </p>
-                                <p class="howto-legend" id="modeLegend"></p>
-                            </details>
-                            <div class="settings">
+                                <div class="settings" id="manualPanel" hidden>
                                 <div class="grid-row">
                                     <span class="stat-label" id="gridLabel" data-i18n="boardSize">Board size</span>
                                     <div class="grid-buttons" id="gridButtons" role="group" aria-labelledby="gridLabel">
@@ -139,13 +204,6 @@
                                         <button class="chip difficulty-btn" data-difficulty="medium" data-e="calm:difficulty-medium" type="button" aria-pressed="false" data-i18n="medium">Medium</button>
                                         <button class="chip difficulty-btn" data-difficulty="hard" data-e="calm:difficulty-hard" type="button" aria-pressed="false" data-i18n="hard">Hard</button>
                                         <button class="chip difficulty-btn" data-difficulty="extraHard" data-e="calm:difficulty-extra-hard" type="button" aria-pressed="false" data-i18n="extraHard">Extra hard</button>
-                                    </div>
-                                </div>
-                                <div class="lang-row">
-                                    <span class="stat-label" id="languageLabel" data-i18n="language">Language</span>
-                                    <div class="lang-buttons" id="languageButtons" role="group" aria-labelledby="languageLabel">
-                                        <button class="chip lang-btn active" data-language="en" data-e="calm:lang-en" type="button" aria-pressed="true" data-i18n="languageEnglish">English</button>
-                                        <button class="chip lang-btn" data-language="ta" data-e="calm:lang-ta" type="button" aria-pressed="false" lang="ta" data-i18n="languageTamil">தமிழ்</button>
                                     </div>
                                 </div>
                                 <div class="mode-row">
@@ -171,6 +229,7 @@
                                         <button class="chip duration-btn" data-duration="180" data-e="calm:duration-180" type="button" aria-pressed="false" data-i18n="duration3">3 min</button>
                                         <button class="chip duration-btn active" data-duration="300" data-e="calm:duration-300" type="button" aria-pressed="true" data-i18n="duration5">5 min</button>
                                     </div>
+                                </div>
                                 </div>
                             </div>
                             <div class="actions home-actions">
@@ -291,6 +350,9 @@
 
                         <div class="pause-overlay" id="pauseOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
                             <div class="pause-card">
+                                <button id="pauseHelpBtn" class="pause-help" type="button" aria-label="How to play" data-i18n-aria="howToPlay" data-e="calm:howto-pause">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.1-2.6 3.9"/><path d="M12 17.4h.01"/></svg>
+                                </button>
                                 <h3 id="pauseTitle" data-i18n="paused">Paused</h3>
                                 <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
                                 <div class="pause-actions">
@@ -365,6 +427,29 @@
                         </div>
                     </section>
                 </section>
+
+                <div id="introDialog" class="intro-overlay" hidden>
+                    <div class="intro-dialog-card" role="dialog" aria-modal="true" aria-labelledby="introDialogTitle" aria-describedby="introDialogBody">
+                        <button id="introCloseBtn" class="intro-close" type="button" aria-label="Close" data-i18n-aria="close" data-e="calm:intro-close">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                        </button>
+                        <h2 id="introDialogTitle" class="intro-title" data-i18n="howToPlay">How to play</h2>
+                        <p id="introDialogBody" class="subtle intro-body" data-i18n="howToPlayBody">
+                            Tap only the symbols that match the target shown at the
+                            top. Correct taps fade away. Wrong taps add a small
+                            penalty.
+                        </p>
+                        <p class="howto-legend" data-mode-legend></p>
+                        <div class="intro-dialog-actions">
+                            <button id="introGotItBtn" class="btn btn-primary" type="button" data-e="calm:intro-got-it">
+                                <span class="btn-label" data-i18n="gotIt">Got it</span>
+                            </button>
+                            <button id="introResetBtn" class="link-btn" type="button" data-e="calm:intro-reset">
+                                <span data-i18n="introReset">Show on next launch</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
         
@@ -381,6 +466,7 @@
         <script src="js/flow.js"></script>
         <script src="js/stats.js"></script>
         <script src="js/i18n.js"></script>
+        <script src="js/setup.js"></script>
         <script src="js/init.js"></script>
     <footer class="site-frame-foot">
     <div class="sf-foot-inner">
