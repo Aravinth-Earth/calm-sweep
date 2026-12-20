@@ -21,6 +21,7 @@
                     format: "classic",
                     duration: 300,
                     pick: "random",
+                    sound: true,
                     language: inferLanguage(),
                 };
             }
@@ -38,6 +39,7 @@
                             format: gameFormat(),
                             duration: state.duration,
                             pick: state.pick === "manual" ? "manual" : "random",
+                            sound: state.soundOn,
                             language: state.language,
                         }),
                     );
