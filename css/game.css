@@ -213,8 +213,9 @@
             }
             .pause-card.break-card {
                 gap: 14px;
-                width: min(84vw, 420px);
+                width: 100%;
                 max-width: 420px;
+                min-width: 0;
                 max-height: 80vh;
                 padding: 20px 18px 18px;
                 border-radius: 22px;

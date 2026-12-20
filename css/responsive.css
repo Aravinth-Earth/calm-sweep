@@ -147,14 +147,30 @@
             /* In-game masthead stays compact at every size (intro/chips
                hidden). This is what lets 768x1024 keep 7x7 tiles with the
                taller HUD. */
+            .shell.in-game .topbar {
+                flex-direction: row;
+                align-items: center;
+                gap: 8px;
+                padding: 0 4px;
+                width: 100%;
+            }
+            .shell.in-game .topbar-bar {
+                display: contents;
+            }
             .shell.in-game .topbar .intro,
             .shell.in-game .topbar .chips { display: none; }
             .shell.in-game .topbar h1 {
+                order: 2;
+                flex: 1 1 auto;
+                min-width: 0;
                 margin: 0;
                 font-size: 1rem;
                 letter-spacing: -0.01em;
                 line-height: 1.2;
             }
+            .shell.in-game #siteHomeLink { order: 1; }
+            .shell.in-game #soundBtn { order: 3; }
+            .shell.in-game #gameThemeBtn { order: 4; }
             .shell.in-game .topbar .eyebrow {
                 padding: 6px 11px 6px 9px;
                 font-size: 0.62rem;
@@ -170,7 +186,7 @@
                 .ring span { font-size: 1rem; }
                 .ring[data-digits="3"] span { font-size: 0.78rem; }
                 .game-note { font-size: 0.72rem; line-height: 1.25; }
-                .pause-card.break-card { width: min(84vw, 360px); max-width: 360px; padding: 18px 16px 16px; gap: 12px; }
+                .pause-card.break-card { width: 100%; max-width: 360px; padding: 18px 16px 16px; gap: 12px; }
                 .break-card .break-title { font-size: 0.98rem; }
                 .break-stat { padding: 10px 8px; }
                 .break-stat-label { font-size: 0.56rem; }
