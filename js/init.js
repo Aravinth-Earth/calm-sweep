@@ -128,8 +128,8 @@
                 ?.querySelectorAll("[data-grid]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
-                        playSfx("ui.tap");
                         state.grid = validGrid(button.dataset.grid);
+                        playSelect("grid", GRID_SIZES.indexOf(state.grid));
                         savePrefs();
                         syncGridButtons();
                         if (state.target && !state.running) {
@@ -142,8 +142,11 @@
                 ?.querySelectorAll("[data-difficulty]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
-                        playSfx("ui.tap");
                         state.difficulty = button.dataset.difficulty;
+                        playSelect(
+                            "difficulty",
+                            DIFFICULTY_KEYS.indexOf(state.difficulty),
+                        );
                         savePrefs();
                         syncDifficultyButtons();
                     });

@@ -23,8 +23,13 @@ function loadAudio() {
     function FakeGain() {
         this.gain = {
             value: 1,
+            ramps: [],
             setValueAtTime() {},
             exponentialRampToValueAtTime() {},
+            cancelScheduledValues() {},
+            linearRampToValueAtTime(value, when) {
+                this.ramps.push([value, when]);
+            },
         };
         this.connections = [];
     }
@@ -147,11 +152,11 @@ test("the SFX table is complete and every sample exists", async () => {
     const { sandbox } = loadAudio();
     const table = vm.runInContext("SFX_TABLE", sandbox);
     const names = Object.keys(table);
-    assert.equal(names.length, 12);
+    assert.equal(names.length, 14);
     for (const name of names) {
         const def = table[name];
         assert.ok(def.file, `${name} has a file`);
-        assert.ok(def.gain > 0 && def.gain <= 1, `${name} gain in range`);
+        assert.ok(def.gain > 0 && def.gain <= 1.5, `${name} gain in range`);
         assert.ok(def.gap >= 30, `${name} has a retrigger gap`);
         assert.equal(def.fallback.length, 3, `${name} has a synth fallback`);
         const file = new URL(`assets/sfx/${def.file}.m4a`, root);
@@ -167,14 +172,14 @@ test("unlock creates one interactive context, preloads and resumes", async () =>
     assert.equal(ctx.options.latencyHint, "interactive");
     assert.equal(calls.resumes, 1);
     await flush();
-    assert.equal(calls.fetches.length, 12);
+    assert.equal(calls.fetches.length, 14);
     assert.ok(calls.fetches.every((url) => url.startsWith("assets/sfx/")));
     const buffers = vm.runInContext("Object.keys(sfxBuffers).length", sandbox);
-    assert.equal(buffers, 12);
+    assert.equal(buffers, 14);
     // A second gesture reuses the context instead of creating another one.
     vm.runInContext("sfxUnlock()", sandbox);
     assert.equal(getCtx(), ctx);
-    assert.equal(calls.fetches.length, 12);
+    assert.equal(calls.fetches.length, 14);
 });
 
 test("playing an event uses the decoded buffer, gain and pitch step", async () => {
@@ -263,4 +268,62 @@ test("suspend and unlock stop and restart the context", async () => {
     assert.equal(ctx.state, "suspended");
     vm.runInContext("sfxUnlock();", sandbox);
     assert.equal(ctx.state, "running");
+});
+
+test("a cue marked duck fades voices that are still ringing", async () => {
+    const { sandbox, calls, getCtx } = loadAudio();
+    vm.runInContext("sfxUnlock()", sandbox);
+    await flush();
+    const ctx = getCtx();
+    vm.runInContext("playSfx('game.good')", sandbox);
+    const tap = calls.sources[0];
+    ctx.currentTime = 0.1;
+    vm.runInContext("playSfx('round.clear')", sandbox);
+    assert.equal(calls.sources.length, 2);
+    const clear = calls.sources[1];
+    // The older voice is ramped down; the cue that ducks keeps its level.
+    assert.ok(tap.connectedGain.gain.ramps.length >= 1);
+    assert.equal(tap.connectedGain.gain.ramps.at(-1)[0], 0.0001);
+    assert.equal(clear.connectedGain.gain.ramps.length, 0);
+});
+
+test("progressive selects step rate and loudness by value", async () => {
+    const { sandbox, calls, getCtx } = loadAudio();
+    vm.runInContext("sfxUnlock()", sandbox);
+    await flush();
+    const ctx = getCtx();
+    const steps = vm.runInContext("SELECT_STEPS", sandbox);
+    assert.equal(steps.grid.rates.length, 5);
+    assert.equal(steps.difficulty.rates.length, 4);
+    const baseGrid = vm.runInContext("SFX_TABLE['select.grid'].gain", sandbox);
+    const baseDiff = vm.runInContext("SFX_TABLE['select.difficulty'].gain", sandbox);
+    let t = 1;
+    for (let i = 0; i < 5; i += 1) {
+        ctx.currentTime = t;
+        t += 0.2;
+        vm.runInContext(`playSelect("grid", ${i})`, sandbox);
+    }
+    for (let i = 0; i < 4; i += 1) {
+        ctx.currentTime = t;
+        t += 0.2;
+        vm.runInContext(`playSelect("difficulty", ${i})`, sandbox);
+    }
+    assert.equal(calls.sources.length, 9);
+    const grid = calls.sources.slice(0, 5);
+    for (let i = 1; i < 5; i += 1) {
+        assert.ok(grid[i].playbackRate.value > grid[i - 1].playbackRate.value);
+        assert.ok(grid[i].connectedGain.gain.value > grid[i - 1].connectedGain.gain.value);
+    }
+    const diff = calls.sources.slice(5);
+    for (let i = 1; i < 4; i += 1) {
+        assert.ok(diff[i].playbackRate.value < diff[i - 1].playbackRate.value);
+        assert.ok(diff[i].connectedGain.gain.value > diff[i - 1].connectedGain.gain.value);
+    }
+    assert.ok(Math.abs(grid[0].connectedGain.gain.value - baseGrid) < 1e-9);
+    assert.ok(Math.abs(diff[0].connectedGain.gain.value - baseDiff) < 1e-9);
+    // Out-of-range indexes clamp instead of throwing.
+    ctx.currentTime = t + 1;
+    vm.runInContext('playSelect("grid", 99)', sandbox);
+    assert.equal(calls.sources.length, 10);
+    assert.equal(calls.sources.at(-1).playbackRate.value, steps.grid.rates.at(-1));
 });

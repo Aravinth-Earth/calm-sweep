@@ -10,6 +10,7 @@ current browser. Re-run after changing any parameter:
 Requires: python3 with numpy, and ffmpeg on PATH.
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -207,33 +208,63 @@ def build():
     sounds = {}
 
     # Any discrete UI press: a muted ceramic tick on C#5.
-    sounds["ui-tap"] = fade_edges(
+    sounds["ui.tap"] = fade_edges(
         mix(70, (0, woodblock(C5S, 65, 13, 0.55, noise_band=(1600, 2800)))
         )
     )
 
-    # Dice re-roll: two soft ticks 40 ms apart over a short breath sweep.
-    sounds["pick-reroll"] = fade_edges(
+    # Dice re-roll: a light high rattle plus two ceramic ticks. No sub tone:
+    # the first build had a 130 Hz chime that read louder and bassier than
+    # every other control on a phone speaker. High-passed at 220 Hz.
+    sounds["pick.reroll"] = fade_edges(
+        fft_band(
+            mix(
+                230,
+                (0, rattle(190, 0.34, 3, seed=14, lo=1200, hi=3200)),
+                (0, woodblock(B4, 55, 11, 0.28, seed=15, noise_band=(1800, 3600))),
+                (85, woodblock(E5, 55, 11, 0.22, seed=16, noise_band=(2000, 4000))),
+                (0, chime(E5, 120, 60, 0.07, partials=((1.0, 1.0), (2.76, 0.2)))),
+            ),
+            220,
+            6500,
+        )
+    )
+
+    # Progressive selects: one sample per selector, stepped with playback
+    # rate (and a gain lean) in js/audio.js. Grid climbs E5 to C#6 (brighter,
+    # shorter); difficulty descends B4 to E4 (darker, longer, heavier).
+    sounds["select.grid"] = fade_edges(
         mix(
-            260,
-            (0, rattle(240, 0.42, 2, seed=14, lo=900, hi=2400)),
-            (0, chime(130, 240, 110, 0.16, partials=((1.0, 1.0),))),
-            (40, woodblock(B4, 60, 12, 0.3, seed=15)),
+            100,
+            (0, woodblock(E5, 90, 20, 0.7, seed=31, noise_band=(2200, 4800))),
+            (0, chime(E6, 70, 35, 0.06, partials=((1.0, 1.0),))),
+        )
+    )
+    sounds["select.difficulty"] = fade_edges(
+        mix(
+            140,
+            (0, woodblock(B4, 110, 24, 0.7, seed=32, noise_band=(1000, 2600))),
+            (0, breath(120, 0.05, 2200)),
         )
     )
 
     # Correct tap: a felt mallet on E5; the player steps it up the scale.
-    sounds["game-good"] = fade_edges(
+    sounds["game.good"] = fade_edges(
         mallet(E5, 190, 75, 0.95, index=1.1, ratio=2.0, attack_ms=2.0)
     )
 
-    # Wrong tap: a soft clay thud, A3 down to E3; a dip, not a buzzer.
-    sounds["game-wrong"] = fade_edges(
-        thud(220.0, 164.81, 230, 110, 0.95, noise_ms=16.0, noise_lo=140, noise_hi=520)
+    # Wrong tap: a soft clay thud (A3 down to E3) with a quiet mid tick so it
+    # still lands on a phone speaker, where everything under 300 Hz is lost.
+    sounds["game.wrong"] = fade_edges(
+        mix(
+            240,
+            (0, thud(220.0, 164.81, 230, 110, 0.9, noise_ms=18.0, noise_lo=180, noise_hi=900)),
+            (0, woodblock(E4, 60, 16, 0.3, seed=19, noise_band=(500, 1600))),
+        )
     )
 
     # Level cleared: E5 - G#5 - B5, warm FM bells staggered 110 ms.
-    sounds["round-clear"] = fade_edges(
+    sounds["round.clear"] = fade_edges(
         mix(
             900,
             (0, mallet(E5, 520, 300, 0.62, index=0.8, ratio=2.0, attack_ms=3.0)),
@@ -244,7 +275,7 @@ def build():
     )
 
     # Next level starts: a two-note lift, B4 into E5.
-    sounds["round-next"] = fade_edges(
+    sounds["round.next"] = fade_edges(
         mix(
             520,
             (0, mallet(B4, 260, 170, 0.6, index=1.0, ratio=2.0, attack_ms=3.0)),
@@ -253,7 +284,7 @@ def build():
     )
 
     # Session starts: an open fifth, E4 + B4, warming up over 180 ms.
-    sounds["session-start"] = fade_edges(
+    sounds["session.start"] = fade_edges(
         mix(
             940,
             (0, pad(E4, 900, 500, 0.62, attack_ms=180)),
@@ -263,7 +294,7 @@ def build():
     )
 
     # Session ends: a slow descent B4, G#4, E4 with long tails.
-    sounds["session-end"] = fade_edges(
+    sounds["session.end"] = fade_edges(
         mix(
             1300,
             (0, mallet(B4, 900, 450, 0.5, index=0.6, ratio=2.0, attack_ms=6.0)),
@@ -274,7 +305,7 @@ def build():
     )
 
     # Last seconds: two soft ticks on C#5, 90 ms apart.
-    sounds["timer-warn"] = fade_edges(
+    sounds["timer.warn"] = fade_edges(
         mix(
             180,
             (0, woodblock(C5S, 50, 12, 0.5, noise_band=(1400, 2400))),
@@ -282,13 +313,29 @@ def build():
         )
     )
 
-    # Pause: a muted celeste glide E5 down to C#5.
-    sounds["pause"] = fade_edges(glide(E5, C5S, 200, 120, 0.62, attack_ms=4.0))
-    # Resume: the same glide opening back up.
-    sounds["resume"] = fade_edges(glide(C5S, E5, 180, 110, 0.62, attack_ms=4.0))
+    # Pause and resume now differ on four axes at once, not just direction:
+    # pause is a low, dark, settling knock (E4 into C#4, mallet + low breath,
+    # 300 ms); resume is a bright, short opening (E5 then G#5 ceramic ticks
+    # with air, 150 ms).
+    sounds["pause"] = fade_edges(
+        mix(
+            300,
+            (0, mallet(E4, 260, 120, 0.7, index=0.5, ratio=1.5, attack_ms=6.0)),
+            (110, mallet(277.18, 240, 140, 0.55, index=0.4, ratio=1.5, attack_ms=8.0)),
+            (0, breath(300, 0.05, 1200)),
+        )
+    )
+    sounds["resume"] = fade_edges(
+        mix(
+            150,
+            (0, woodblock(E5, 80, 14, 0.65, noise_band=(2000, 4200))),
+            (50, woodblock(GS5, 60, 10, 0.3, noise_band=(2400, 4800))),
+            (0, breath(150, 0.05, 3500)),
+        )
+    )
 
     # Flow streak: a soft high ping on E6 with a shimmer voice.
-    sounds["flow-ping"] = fade_edges(
+    sounds["flow.ping"] = fade_edges(
         mix(
             330,
             (0, mallet(E6, 320, 160, 0.62, index=0.4, ratio=3.0, attack_ms=2.0)),
@@ -296,8 +343,9 @@ def build():
         )
     )
 
-    # Every sample is normalised to the same peak; relative loudness lives in
-    # the player (SFX table in js/audio.js), so the mix is tuned in one place.
+    # Samples are peak-normalised the same; relative loudness is set from the
+    # measured A-weighted loudness against TARGETS below, and the resulting
+    # per-event gains are written into js/audio.js.
     return {name: norm(sig, 0.95) for name, sig in sounds.items()}
 
 
@@ -339,19 +387,108 @@ def encode(sig, out_path):
         )
 
 
+MASTER = 0.55  # keep in step with SFX_MASTER in js/audio.js
+
+# Target effective A-weighted loudness (uncalibrated scale, same as
+# measure()): controls sit below actions, which sit below stings. The
+# ordering is the design; the exact numbers only make the gaps repeatable.
+TARGETS = {
+    # Controls 34-46 < actions 50-55 < stings 56-64. Wrong (51) is not weaker
+    # than good (50).
+    "ui.tap": 34.0,
+    "select.grid": 35.0,
+    "select.difficulty": 35.0,
+    "pick.reroll": 41.0,
+    "game.good": 50.0,
+    "game.wrong": 51.0,
+    "round.clear": 62.0,
+    "round.next": 55.0,
+    "session.start": 56.0,
+    "session.end": 64.0,
+    "timer.warn": 43.0,
+    "pause": 44.0,
+    "resume": 46.0,
+    "flow.ping": 53.0,
+}
+
+
+def a_weight_db(sig):
+    """A-weighted level of a mono buffer, consistent across events."""
+    spectrum = np.fft.rfft(sig)
+    freqs = np.fft.rfftfreq(len(sig), 1.0 / SR)
+    freqs[0] = 1e-3
+    ra = (
+        12194.0**2
+        * freqs**4
+        / (
+            (freqs**2 + 20.6**2)
+            * np.sqrt((freqs**2 + 107.7**2) * (freqs**2 + 737.9**2))
+            * (freqs**2 + 12194.0**2)
+        )
+    )
+    weight = 20.0 * np.log10(ra) + 2.0
+    bands = 20.0 * np.log10(np.abs(spectrum) + 1e-12) + weight
+    return float(10.0 * np.log10((10.0 ** (bands / 10.0)).sum() + 1e-20))
+
+
+def decode_level(path):
+    """Measure the shipped AAC file, not just the float source."""
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "d.wav")
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", wav],
+            check=True,
+        )
+        with wave.open(wav, "rb") as w:
+            pcm = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2")
+    return a_weight_db(pcm.astype(np.float64) / 32768.0)
+
+
+def write_gains(gains):
+    """Keep SFX_TABLE gains in js/audio.js in step with the measured files."""
+    target = os.path.join(HERE, "..", "js", "audio.js")
+    text = open(target, encoding="utf-8").read()
+    for name, gain in gains.items():
+        pattern = re.compile(
+            r'("%s": \{\n\s+file: "[^"]+",\n\s+gain: )([0-9.]+)(,)'
+            % re.escape(name)
+        )
+        text, count = pattern.subn(
+            lambda m: f"{m.group(1)}{gain:.2f}{m.group(3)}", text, count=1
+        )
+        if count != 1:
+            raise SystemExit(f"js/audio.js: no gain entry for {name}")
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     sounds = build()
+    missing = [name for name in TARGETS if name not in sounds]
+    extra = [name for name in sounds if name not in TARGETS]
+    if missing or extra:
+        raise SystemExit(f"TARGETS/sounds mismatch: missing={missing} extra={extra}")
+    gains = {}
     total = 0
+    print(f"{'event':17s} {'bytes':>6s} {'ms':>5s} {'A-wt':>6s} {'target':>6s} {'gain':>5s}")
     for name in sorted(sounds):
-        path = os.path.join(OUT, name + ".m4a")
+        path = os.path.join(OUT, name.replace(".", "-") + ".m4a")
         encode(sounds[name], path)
         size = os.path.getsize(path)
         total += size
+        level = decode_level(path)
+        gain = 10.0 ** ((TARGETS[name] - level) / 20.0) / MASTER
+        # A low-frequency sample (the thud) needs a little over unity to land
+        # at its target on a phone speaker; cap there so peaks stay ~0.8 FS.
+        gain = float(min(1.5, max(0.15, gain)))
+        gains[name] = gain
         ms = round(len(sounds[name]) * 1000.0 / SR)
-        peak = float(np.max(np.abs(sounds[name])))
-        print(f"{name:14s} {size:6d} B  {ms:5d} ms  peak {peak:.2f}")
-    print(f"{'total':14s} {total:6d} B")
+        print(
+            f"{name:17s} {size:6d} {ms:5d} {level:6.1f} {TARGETS[name]:6.1f} {gain:5.2f}"
+        )
+    print(f"{'total':17s} {total:6d} B")
+    write_gains(gains)
     return 0
 
 

@@ -23,89 +23,137 @@
             const SFX_TABLE = {
                 "ui.tap": {
                     file: "ui-tap",
-                    gain: 0.42,
+                    gain: 0.34,
                     gap: 45,
                     vibe: 8,
                     fallback: [554, 30, "sine"],
                 },
                 "pick.reroll": {
                     file: "pick-reroll",
-                    gain: 0.54,
+                    gain: 0.28,
                     gap: 250,
-                    vibe: [10, 30, 10],
+                    vibe: [8, 24, 8],
+                    fallback: [494, 40, "sine"],
+                },
+                // Progressive picks: one sample each, stepped by playbackRate
+                // (see SELECT_STEPS) so the control's value is audible.
+                "select.grid": {
+                    file: "select-grid",
+                    gain: 0.26,
+                    gap: 60,
+                    vibe: 6,
+                    fallback: [659, 30, "sine"],
+                },
+                "select.difficulty": {
+                    file: "select-difficulty",
+                    gain: 0.25,
+                    gap: 80,
+                    vibe: [8, 20, 8],
                     fallback: [494, 40, "sine"],
                 },
                 "game.good": {
                     file: "game-good",
-                    gain: 0.62,
+                    gain: 0.54,
                     gap: 35,
                     vibe: 8,
                     fallback: [659, 30, "sine"],
                 },
                 "game.wrong": {
                     file: "game-wrong",
-                    gain: 0.72,
+                    gain: 1.50,
                     gap: 60,
                     vibe: [14, 40, 20],
                     fallback: [196, 50, "triangle"],
                 },
                 "round.clear": {
                     file: "round-clear",
-                    gain: 0.86,
+                    gain: 0.46,
                     gap: 300,
+                    duck: 0.12,
                     vibe: [12, 60, 12, 60, 20],
                     fallback: [784, 80, "sine"],
                 },
                 "round.next": {
                     file: "round-next",
-                    gain: 0.72,
+                    gain: 0.35,
                     gap: 200,
+                    duck: 0.1,
                     vibe: [10, 50, 16],
                     fallback: [494, 60, "sine"],
                 },
                 "session.start": {
                     file: "session-start",
-                    gain: 0.8,
+                    gain: 0.37,
                     gap: 400,
+                    duck: 0.12,
                     vibe: [16, 60, 16],
                     fallback: [330, 90, "sine"],
                 },
                 "session.end": {
                     file: "session-end",
-                    gain: 0.8,
+                    gain: 0.52,
                     gap: 500,
+                    duck: 0.16,
                     vibe: [20, 80, 20, 80, 30],
                     fallback: [440, 120, "sine"],
                 },
                 "timer.warn": {
                     file: "timer-warn",
-                    gain: 0.54,
+                    gain: 0.56,
                     gap: 400,
                     vibe: 0,
                     fallback: [554, 25, "sine"],
                 },
                 "pause": {
                     file: "pause",
-                    gain: 0.58,
+                    gain: 0.28,
                     gap: 150,
-                    vibe: 12,
-                    fallback: [554, 50, "sine"],
+                    duck: 0.09,
+                    vibe: 14,
+                    fallback: [330, 60, "sine"],
                 },
                 "resume": {
                     file: "resume",
-                    gain: 0.58,
+                    gain: 0.88,
                     gap: 150,
-                    vibe: 12,
-                    fallback: [659, 50, "sine"],
+                    vibe: 6,
+                    fallback: [659, 40, "sine"],
                 },
                 "flow.ping": {
                     file: "flow-ping",
-                    gain: 0.5,
+                    gain: 0.38,
                     gap: 1500,
                     vibe: [8, 30, 14],
                     fallback: [1318, 30, "sine"],
                 },
             };
+
+            // Playback-rate and gain steps for the progressive select cues,
+            // both in E major pentatonic. Grid climbs E5..C#6 (brighter and
+            // shorter); difficulty sinks B4..E4 (darker, longer, heavier).
+            const SELECT_STEPS = {
+                grid: {
+                    rates: [1.0, 1.122, 1.26, 1.498, 1.682],
+                    gains: [1.0, 1.08, 1.15, 1.24, 1.33],
+                },
+                difficulty: {
+                    rates: [1.0, 0.841, 0.749, 0.667],
+                    gains: [1.0, 1.1, 1.22, 1.35],
+                },
+            };
+
+            function playSelect(kind, index) {
+                const steps = SELECT_STEPS[kind];
+                if (!steps) return;
+                const i = Math.max(
+                    0,
+                    Math.min(steps.rates.length - 1, Number(index) || 0),
+                );
+                playSfx("select." + kind, {
+                    rate: steps.rates[i],
+                    gain: steps.gains[i],
+                });
+            }
 
             const SFX_MASTER = 0.55;
             const SFX_MAX_VOICES = 10;
@@ -116,7 +164,7 @@
             const sfxBuffers = Object.create(null);
             const sfxLoading = Object.create(null);
             const sfxLastAt = Object.create(null);
-            let sfxVoices = 0;
+            const sfxVoices = [];
 
             function reportAudioFailure(reason) {
                 // Sound is optional and may be retried on every tap, so the
@@ -275,24 +323,50 @@
                     sfxFallback(def, def.gain);
                     return;
                 }
-                if (sfxVoices >= SFX_MAX_VOICES) return;
+                if (sfxVoices.length >= SFX_MAX_VOICES) return;
                 try {
                     const src = ctx.createBufferSource();
                     src.buffer = buffer;
                     if (opts && opts.rate) src.playbackRate.value = opts.rate;
                     const g = ctx.createGain();
-                    g.gain.value =
-                        def.gain * (opts && opts.gain ? opts.gain : 1);
+                    const level = def.gain * (opts && opts.gain ? opts.gain : 1);
+                    g.gain.value = level;
                     src.connect(g);
                     g.connect(sfxMaster);
-                    sfxVoices += 1;
+                    const voice = { src, gain: g, level };
+                    sfxVoices.push(voice);
                     src.onended = () => {
-                        sfxVoices = Math.max(0, sfxVoices - 1);
+                        const i = sfxVoices.indexOf(voice);
+                        if (i >= 0) sfxVoices.splice(i, 1);
                     };
+                    // A cue marked `duck` fades anything already ringing
+                    // (a previous tap, the last level's tail) so two cues
+                    // cross-fade instead of stacking.
+                    if (def.duck) duckVoices(voice, def.duck);
                     const delay = Math.max(0, (opts && opts.delay) || 0);
                     src.start(now + 0.005 + delay);
                 } catch (_) {
                     reportAudioFailure("playback");
+                }
+            }
+
+            // Fades every voice except `keep` to silence over `seconds` so a
+            // new cue takes over the mix cleanly.
+            function duckVoices(keep, seconds) {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const span = Math.max(0.03, Number(seconds) || 0.12);
+                for (const voice of sfxVoices) {
+                    if (voice === keep) continue;
+                    try {
+                        const param = voice.gain.gain;
+                        if (param.cancelScheduledValues)
+                            param.cancelScheduledValues(now);
+                        if (param.setValueAtTime)
+                            param.setValueAtTime(voice.level, now);
+                        if (param.linearRampToValueAtTime)
+                            param.linearRampToValueAtTime(0.0001, now + span);
+                    } catch (_) {}
                 }
             }
 
