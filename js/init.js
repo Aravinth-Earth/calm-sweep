@@ -19,8 +19,14 @@
                 onBoardPress(tile || null);
             });
             els.startBtn.addEventListener("click", startSession);
-            els.viewStatsBtn.addEventListener("click", () => showScreen("stats"));
-            els.statsToggleBtn?.addEventListener("click", toggleStatsBar);
+            els.viewStatsBtn.addEventListener("click", () => {
+                playSfx("ui.tap");
+                showScreen("stats");
+            });
+            els.statsToggleBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
+                toggleStatsBar();
+            });
             els.pauseBtn.addEventListener("click", () => setPaused(!state.paused));
             els.nextLevelBtn?.addEventListener("click", nextLevel);
             els.endSessionBtn?.addEventListener("click", endSessionFromBreak);
@@ -58,6 +64,7 @@
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
                 if (typeof closeLevelBreak === "function") closeLevelBreak();
+                playSfx("ui.tap");
                 showScreen("home");
             });
             els.homeBtn.addEventListener("click", () => {
@@ -76,12 +83,17 @@
                 els.statsBar.hidden = true;
                 els.pauseOverlay.hidden = true;
                 if (typeof closeLevelBreak === "function") closeLevelBreak();
+                playSfx("ui.tap");
                 showScreen("home");
             });
             els.soundBtn.addEventListener("click", toggleSound);
-            els.resetStatsBtn.addEventListener("click", resetStats);
+            els.resetStatsBtn.addEventListener("click", () => {
+                playSfx("ui.tap");
+                resetStats();
+            });
             els.copyResultBtn?.addEventListener("click", async () => {
                 if (!state.lastSession) return;
+                playSfx("ui.tap");
                 const t = getLang();
                 let ok = true;
                 try {
@@ -108,11 +120,15 @@
                     }
                 }, 1600);
             });
-            els.statsBackBtn.addEventListener("click", () => showScreen("home"));
+            els.statsBackBtn.addEventListener("click", () => {
+                playSfx("ui.tap");
+                showScreen("home");
+            });
             els.gridButtons
                 ?.querySelectorAll("[data-grid]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         state.grid = validGrid(button.dataset.grid);
                         savePrefs();
                         syncGridButtons();
@@ -126,6 +142,7 @@
                 ?.querySelectorAll("[data-difficulty]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         state.difficulty = button.dataset.difficulty;
                         savePrefs();
                         syncDifficultyButtons();
@@ -135,6 +152,7 @@
                 ?.querySelectorAll("[data-language]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         setLanguage(button.dataset.language);
                         toggleLangMenu(false);
                         els.langBtn?.focus();
@@ -142,6 +160,7 @@
                 });
 
             els.langBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
                 toggleLangMenu();
             });
             document.addEventListener("click", (event) => {
@@ -158,6 +177,7 @@
                 ?.querySelectorAll("[data-pick]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         setPick(button.dataset.pick);
                     });
                 });
@@ -166,21 +186,30 @@
                 rollSetup();
                 savePrefs();
                 spinDie();
+                playSfx("pick.reroll");
             });
 
-            els.helpBtn?.addEventListener("click", () =>
-                openIntroDialog(els.helpBtn),
-            );
-            els.pauseHelpBtn?.addEventListener("click", () =>
-                openIntroDialog(els.pauseHelpBtn),
-            );
+            els.helpBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
+                openIntroDialog(els.helpBtn);
+            });
+            els.pauseHelpBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
+                openIntroDialog(els.pauseHelpBtn);
+            });
             els.introStartBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
                 markIntroSeen();
                 showScreen("home");
             });
-            els.introCloseBtn?.addEventListener("click", closeIntroDialog);
-            els.introGotItBtn?.addEventListener("click", closeIntroDialog);
+            const closeIntroWithTap = () => {
+                playSfx("ui.tap");
+                closeIntroDialog();
+            };
+            els.introCloseBtn?.addEventListener("click", closeIntroWithTap);
+            els.introGotItBtn?.addEventListener("click", closeIntroWithTap);
             els.introResetBtn?.addEventListener("click", () => {
+                playSfx("ui.tap");
                 clearIntroSeen();
                 els.introResetBtn.disabled = true;
                 els.introResetBtn.textContent = getLang().introResetDone;
@@ -215,6 +244,7 @@
                 ?.querySelectorAll("[data-mode]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         state.mode = button.dataset.mode;
                         savePrefs();
                         syncModeButtons();
@@ -229,6 +259,7 @@
                 ?.querySelectorAll("[data-format]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         state.format = button.dataset.format;
                         savePrefs();
                         syncFormatButtons();
@@ -239,6 +270,7 @@
                 ?.querySelectorAll("[data-duration]")
                 .forEach((button) => {
                     button.addEventListener("click", () => {
+                        playSfx("ui.tap");
                         const value = Number(button.dataset.duration);
                         state.duration = TIMED_DURATIONS.includes(value)
                             ? value
@@ -301,7 +333,22 @@
                 showScreen("home");
             });
             document.addEventListener("visibilitychange", () => {
-                if (document.hidden) reportSessionClose("hidden");
+                if (document.hidden) {
+                    reportSessionClose("hidden");
+                    sfxSuspend();
+                } else {
+                    sfxUnlock();
+                }
+            });
+
+            // Real gestures unlock Web Audio. iOS only honours resume() inside
+            // pointerup / keydown, so the listeners stay armed for the life of
+            // the page and double as re-arming after Safari interrupts audio.
+            ["pointerdown", "pointerup", "keydown"].forEach((type) => {
+                document.addEventListener(type, sfxUnlock, {
+                    capture: true,
+                    passive: true,
+                });
             });
 
             const prefs = loadPrefs();
@@ -322,7 +369,9 @@
                     ? prefs.language
                     : inferLanguage();
             state.pick = prefs.pick === "manual" ? "manual" : "random";
+            state.soundOn = prefs.sound !== false;
             applyLanguage();
+            syncSoundButton();
             syncGridButtons();
             syncDifficultyButtons();
             syncLanguageButtons();

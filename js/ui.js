@@ -37,6 +37,7 @@
                             "calm:quit",
                             `pause:${state.sessionRound}:${formatCode()}`,
                         );
+                    playSfx("pause");
                     clearTimer();
                     els.pauseOverlay.hidden = false;
                     els.pauseOverlay.classList.add("active");
@@ -47,6 +48,7 @@
                             "calm:resume",
                             `${state.difficulty}:${state.sessionRound}:${formatCode()}`,
                         );
+                    playSfx("resume");
                     const focusWasInside = els.pauseOverlay.contains(
                         document.activeElement,
                     );

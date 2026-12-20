@@ -91,6 +91,7 @@
 
             function nextLevel() {
                 if (!state.awaitingNext) return;
+                playSfx("round.next");
                 closeLevelBreak();
                 state.sessionRound += 1;
                 beginRound();
@@ -113,6 +114,7 @@
                 state.ended = false;
                 state.paused = false;
                 state.roundWrong = 0;
+                state._lastWarnSecond = 0;
                 state._roundCleared = false;
                 state._roundPausedMs = 0;
                 state._lastLevelPace = null;
@@ -216,6 +218,14 @@
                     state._lastHudUpdate = now;
                     const shown = Math.ceil(state.timeLeft);
                     els.timeText.textContent = shown;
+                    if (
+                        shown >= 1 &&
+                        shown <= 5 &&
+                        shown !== state._lastWarnSecond
+                    ) {
+                        state._lastWarnSecond = shown;
+                        playSfx("timer.warn");
+                    }
                     if (els.ring) {
                         els.ring.dataset.digits = String(String(shown).length);
                         els.ring.classList.toggle("is-low", state.timeLeft <= 9);
@@ -313,8 +323,10 @@
                 updateHUD();
                 updateFlowBadge();
                 updateGameNote();
-                haptic(10);
-                playTone(960, 0.07, "sine");
+                playSfx("round.clear");
+                if (state.flowStreak >= 3) {
+                    playSfx("flow.ping", { delay: 0.32 });
+                }
                 if (typeof window.insights === "function") {
                     const timing = state._roundTiming || {
                         fast: 0,
@@ -459,6 +471,7 @@
 
                 saveStats(session);
                 renderResults(session);
+                playSfx("session.end");
                 showScreen("results");
             }
 

@@ -84,7 +84,7 @@
             };
 
             const state = {
-                soundOn: false,
+                soundOn: true,
                 running: false,
                 ended: false,
                 paused: false,
@@ -133,6 +133,7 @@
                 targetsRemaining: 0,
                 _lastP: 1,
                 _lastHudUpdate: 0,
+                _lastWarnSecond: 0,
                 target: null,
             };
 

@@ -256,7 +256,7 @@
                 els.gameNoteText
                     .closest(".game-note")
                     ?.classList.add("is-shuffled");
-                playTone(520, 0.02, "sine");
+                playSfx("ui.tap");
 
                 clearTimeout(state._reshuffleTimer);
                 state._reshuffleTimer = setTimeout(() => {
@@ -304,8 +304,17 @@
                     state.score += 10;
                     tileEl.classList.add("correct", "done");
                     setTimeout(() => tileEl.classList.remove("correct"), 280);
-                    playTone(720, 0.03, "sine");
-                    haptic(8);
+                    // The clearing tap hands over to round.clear instead of
+                    // stacking two attacks on the same frame.
+                    if (state.targetsRemaining > 0) {
+                        const done = Math.max(
+                            0,
+                            state.targetCount - state.targetsRemaining - 1,
+                        );
+                        playSfx("game.good", {
+                            rate: 1 + Math.min(done, 5) * 0.045,
+                        });
+                    }
                     recordCorrectGap();
                 } else {
                     state.wrong += 1;
@@ -338,8 +347,7 @@
                         });
                     });
                     setTimeout(() => tileEl.classList.remove("wrong"), 260);
-                    playTone(220, 0.04, "triangle");
-                    haptic(14);
+                    playSfx("game.wrong");
                 }
 
                 updateHUD();
@@ -561,6 +569,7 @@
                 } catch (_) {}
                 state._roundTiming = { lastAt: null, fast: 0, mid: 0, slow: 0 };
                 syncDifficultyButtons();
+                playSfx("session.start");
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:session_start",

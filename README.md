@@ -15,6 +15,7 @@ dependencies. The repository is the deployable artifact.
 - `css/` — the game's own styles
 - `js/` — the game's own modules (including the pure level curve in `js/difficulty.js`)
 - `scripts/build-version.mjs` — writes `js/version.js` from `VERSION` + git metadata at deploy time
+- `scripts/build-sfx.py` — synthesises the one-shot sound samples in `assets/sfx/` (numpy + ffmpeg); re-run after changing a sound
 - `assets/` — shared tokens, base, themes, accessibility, shell, icons
 - `test/` — Playwright playtests (Python), run against a local server
 
