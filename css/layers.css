@@ -97,25 +97,29 @@
                 flex: 1 1 auto;
                 min-width: 0;
             }
-            /* One dice, at the right end: the re-roll affordance. It spins
-               for a beat on click while the values change. */
+            /* One dice, at the right end: the re-roll affordance. The real
+               dice glyph (the platform emoji) tumbles in 3D for a beat on
+               click while the values change. */
             .roll-dice {
                 flex: none;
-                width: 22px;
-                height: 22px;
-                display: block;
-                color: var(--clay-ink);
+                display: inline-grid;
+                place-items: center;
+                font-size: 1.1rem;
+                line-height: 1;
+                transform-style: preserve-3d;
                 transform-origin: 50% 50%;
             }
             .roll-line.is-rolling .roll-dice {
-                animation: diceRoll 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+                animation: diceRoll 560ms cubic-bezier(0.3, 0.7, 0.3, 1);
             }
             @keyframes diceRoll {
                 from {
-                    transform: rotate(0deg);
+                    transform: perspective(140px) rotateX(0deg) rotateY(0deg)
+                        rotateZ(0deg);
                 }
                 to {
-                    transform: rotate(360deg);
+                    transform: perspective(140px) rotateX(360deg) rotateY(360deg)
+                        rotateZ(180deg);
                 }
             }
 
