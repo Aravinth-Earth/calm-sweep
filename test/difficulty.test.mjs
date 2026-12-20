@@ -310,6 +310,25 @@ test("reshuffle chance is probabilistic and scales down on small boards/levels",
     );
 });
 
+test("shuffle beat shortens with level and separates presets", () => {
+    for (const grid of GRID_SIZES) {
+        for (const pace of paces) {
+            const p = DIFFICULTIES[pace];
+            let prev = Infinity;
+            for (const level of [1, 5, 15, 30, 60, 120, 300]) {
+                const c = levelConfig(level, grid, pace);
+                assert.ok(c.shuffleDuration <= prev, "beat grew with level");
+                assert.ok(c.shuffleDuration >= p.shuffleFloor - 1);
+                assert.ok(c.shuffleDuration <= p.shuffleStart);
+                prev = c.shuffleDuration;
+            }
+        }
+    }
+    assert.ok(levelConfig(1, 7, "easy").shuffleDuration > levelConfig(1, 7, "extraHard").shuffleDuration);
+    assert.ok(levelConfig(120, 7, "easy").shuffleDuration > levelConfig(120, 7, "extraHard").shuffleDuration);
+    assert.ok(levelConfig(1, 7, "hard").shuffleDuration > levelConfig(120, 7, "hard").shuffleDuration);
+});
+
 test("presets differ on more than one real axis", () => {
     const l1 = paces.map((pace) => levelConfig(1, 7, pace));
     const targets = new Set(l1.map((c) => c.targetCount));

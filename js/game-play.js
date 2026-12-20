@@ -63,6 +63,10 @@
 
             // One entry point for pointer presses and keyboard activation.
             function onBoardPress(tile) {
+                if (state._reshuffling) {
+                    reportTapDrop("shuffle");
+                    return;
+                }
                 if (!state.running || state.ended || state.paused) {
                     // Presses during the 850ms round-clear transition are real
                     // taps that the game cannot use yet.
@@ -85,9 +89,103 @@
             // targets and their DOM nodes stay where they are; only open
             // tiles change cells, so positional memory stops being enough
             // once the level unlocks reshuffling.
-            function reshuffleRemainingTiles() {
+            // Arc Toss reshuffle: open tiles fly along a shallow upward
+            // bezier arc to their new cell, staggered radially from the
+            // tapped origin, while the clock is frozen for the beat. Beat
+            // length comes from config.shuffleDuration (longer low levels,
+            // snappier high levels). Reduced-motion keeps a shorter,
+            // un-rotated slide so the state change stays legible.
+            function arcBeatFor(config, reduced) {
+                const baseMs = Math.max(
+                    200,
+                    Math.round(config && config.shuffleDuration) || 560,
+                );
+                if (reduced) {
+                    return {
+                        duration: Math.max(160, Math.round(baseMs * 0.46)),
+                        stagger: Math.max(2, Math.round(baseMs * 0.007)),
+                        maxDelay: Math.max(16, Math.round(baseMs * 0.055)),
+                        rotate: 0,
+                        bulge: 0.35,
+                    };
+                }
+                return {
+                    duration: baseMs,
+                    stagger: Math.max(6, Math.round(baseMs * 0.02)),
+                    maxDelay: Math.max(40, Math.round(baseMs * 0.16)),
+                    rotate: 1,
+                    bulge: 1,
+                };
+            }
+
+            function arcFrames(dx, dy, dist, rotateFactor, bulgeFactor) {
+                const p0 = { x: dx, y: dy };
+                const mx = dx / 2, my = dy / 2;
+                let nx = -dy, ny = dx;
+                const len = Math.hypot(nx, ny) || 1;
+                nx /= len; ny /= len;
+                if (ny > 0) { nx = -nx; ny = -ny; }
+                const amp = Math.min(40, 16 + dist * 0.16) * bulgeFactor;
+                const px = mx + nx * amp;
+                const py = my + ny * amp;
+                const rot = Math.max(-10, Math.min(10, (dx - dy) * 0.025)) * rotateFactor;
+                const frames = 11;
+                const keys = [];
+                for (let i = 0; i <= frames; i++) {
+                    const u = i / frames;
+                    const k = 1 - u;
+                    const x = k * k * p0.x + 2 * k * u * px;
+                    const y = k * k * p0.y + 2 * k * u * py;
+                    const scale = 0.9 + 0.18 * Math.sin(Math.PI * u);
+                    keys.push({
+                        offset: +u.toFixed(3),
+                        transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${scale.toFixed(3)}) rotate(${(rot * Math.sin(Math.PI * u)).toFixed(2)}deg)`,
+                        opacity: i === 0 ? 0.55 : 1,
+                    });
+                }
+                return keys;
+            }
+
+            function tilesShuffledText(remaining) {
+                const t = getLang();
+                return state.language === "ta"
+                    ? `↻ ஓடுகள் கலைக்கப்பட்டன — ${remaining} ${t.left}`
+                    : `↻ Tiles shuffled — ${remaining} ${t.left}`;
+            }
+
+            function clearReshuffleFeedback() {
+                clearTimeout(state._reshuffleTimer);
+                state._reshuffling = false;
+                els.boardWrapper?.classList.remove("reshuffling", "tiles-moved");
+                els.board?.removeAttribute("aria-busy");
+                els.gameNoteText
+                    ?.closest(".game-note")
+                    ?.classList.remove("is-shuffled");
+            }
+
+            function reshuffleRemainingTiles(originIndex) {
                 const open = state.items.filter((item) => !item.done);
                 if (open.length < 2) return;
+                const reduced = Boolean(
+                    window.matchMedia &&
+                        window.matchMedia("(prefers-reduced-motion: reduce)")
+                            .matches,
+                );
+                const beat = arcBeatFor(state.levelConfig, reduced);
+                const cols = getBoardDimensions().cols;
+                const oldCell = new Map();
+                state.items.forEach((item, index) => oldCell.set(item.id, index));
+                const originCell =
+                    Number.isInteger(originIndex) && originIndex >= 0
+                        ? originIndex
+                        : Math.floor(state.items.length / 2);
+                const originRow = Math.floor(originCell / cols);
+                const originCol = originCell % cols;
+
+                const before = new Map();
+                els.board.querySelectorAll(".tile").forEach((el) => {
+                    before.set(el.dataset.id, el.getBoundingClientRect());
+                });
                 shuffle(open);
                 let next = 0;
                 state.items = state.items.map((item) =>
@@ -103,33 +201,98 @@
                     if (el) frag.appendChild(el);
                 });
                 els.board.appendChild(frag);
-                els.boardWrapper?.classList.remove("tiles-moved");
-                requestAnimationFrame(() => {
+
+                const canAnimate = typeof Element.prototype.animate === "function";
+                let maxEnd = beat.duration + beat.maxDelay;
+                if (canAnimate) {
+                    let highest = beat.duration;
+                    els.board.querySelectorAll(".tile").forEach((el) => {
+                        if (el.classList.contains("done")) return;
+                        const prev = before.get(el.dataset.id);
+                        if (!prev) return;
+                        const box = el.getBoundingClientRect();
+                        const dx = prev.left - box.left;
+                        const dy = prev.top - box.top;
+                        const cell = oldCell.get(el.dataset.id);
+                        const row = Math.floor((cell == null ? 0 : cell) / cols);
+                        const col = (cell == null ? 0 : cell) % cols;
+                        const delay = Math.min(
+                            beat.maxDelay,
+                            Math.round(
+                                Math.hypot(row - originRow, col - originCol) *
+                                    beat.stagger,
+                            ),
+                        );
+                        const dist = Math.hypot(dx, dy);
+                        const anim = el.animate(
+                            arcFrames(dx, dy, dist, beat.rotate, beat.bulge),
+                            {
+                                duration: beat.duration,
+                                delay,
+                                easing: "cubic-bezier(0.2, 0.8, 0.25, 1)",
+                                fill: "both",
+                            },
+                        );
+                        anim.onfinish = () => {
+                            try { anim.cancel(); } catch (_) {}
+                        };
+                        highest = Math.max(highest, delay + beat.duration);
+                    });
+                    maxEnd = highest;
+                } else {
                     els.boardWrapper?.classList.add("tiles-moved");
-                });
-                setTimeout(
-                    () => els.boardWrapper?.classList.remove("tiles-moved"),
-                    280,
+                }
+
+                // Freeze the clock and block taps for the whole beat.
+                const pauseMs = Math.max(120, Math.round(maxEnd + 30));
+                state._reshuffling = true;
+                els.boardWrapper?.classList.add("reshuffling");
+                els.board.setAttribute("aria-busy", "true");
+                state.startedAt += pauseMs;
+                state._roundPausedMs = (state._roundPausedMs || 0) + pauseMs;
+                els.gameNoteText.textContent = tilesShuffledText(
+                    state.targetsRemaining,
                 );
+                els.gameNoteText
+                    .closest(".game-note")
+                    ?.classList.add("is-shuffled");
                 playTone(520, 0.02, "sine");
+
+                clearTimeout(state._reshuffleTimer);
+                state._reshuffleTimer = setTimeout(() => {
+                    state._reshuffling = false;
+                    els.boardWrapper?.classList.remove("reshuffling", "tiles-moved");
+                    els.board.removeAttribute("aria-busy");
+                    els.gameNoteText
+                        .closest(".game-note")
+                        ?.classList.remove("is-shuffled");
+                    if (state.running && !state.ended && !state._roundCleared) {
+                        updateGameNote();
+                    }
+                }, pauseMs);
             }
 
-            function maybeReshuffleAfterHit() {
+            function maybeReshuffleAfterHit(originIndex) {
                 const config = state.levelConfig;
                 if (!config || !(config.reshuffleEvery > 0)) return;
                 if (state.targetsRemaining <= 0) return;
-                if (rollReshuffle(config)) reshuffleRemainingTiles();
+                if (rollReshuffle(config)) {
+                    reshuffleRemainingTiles(originIndex);
+                }
             }
 
-            function maybeReshuffleAfterMiss() {
+            function maybeReshuffleAfterMiss(originIndex) {
                 const config = state.levelConfig;
                 if (!config || !config.reshuffleOnWrong) return;
                 if (state.targetsRemaining <= 0) return;
-                if (rollReshuffle(config)) reshuffleRemainingTiles();
+                if (rollReshuffle(config)) {
+                    reshuffleRemainingTiles(originIndex);
+                }
             }
 
             function handleTileClick(id, tileEl) {
                 if (!state.running || state.ended || state.paused) return;
+                if (state._reshuffling) return;
 
                 const item = state.itemMap.get(id);
                 if (!item || item.done) return;
@@ -144,7 +307,6 @@
                     playTone(720, 0.03, "sine");
                     haptic(8);
                     recordCorrectGap();
-                    maybeReshuffleAfterHit();
                 } else {
                     state.wrong += 1;
                     state.roundWrong += 1;
@@ -178,14 +340,18 @@
                     setTimeout(() => tileEl.classList.remove("wrong"), 260);
                     playTone(220, 0.04, "triangle");
                     haptic(14);
-                    maybeReshuffleAfterMiss();
                 }
 
                 updateHUD();
                 updateGameNote();
 
+                const originIndex = state.items.indexOf(item);
                 if (state.targetsRemaining === 0) {
                     completeRound();
+                } else if (item.isTarget) {
+                    maybeReshuffleAfterHit(originIndex);
+                } else {
+                    maybeReshuffleAfterMiss(originIndex);
                 }
             }
 

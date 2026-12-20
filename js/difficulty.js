@@ -199,6 +199,15 @@
                           )
                         : 0;
 
+                // Reshuffle choreography length is itself a difficulty lever:
+                // lower levels give a long, legible beat; high levels snap
+                // through faster.
+                const shuffleDecay = 1 - Math.exp(-Math.max(0, level - 1) / 30);
+                const shuffleDuration = Math.round(
+                    pace.shuffleStart -
+                        (pace.shuffleStart - pace.shuffleFloor) * shuffleDecay,
+                );
+
                 const nominalBase = Math.max(
                     pace.minTime,
                     rawWorkload(total, targetCount, reshuffleEvery) * slack,
@@ -223,6 +232,7 @@
                     reshuffleEvery,
                     reshuffleOnWrong,
                     reshuffleChance,
+                    shuffleDuration,
                     tail,
                     secondsPerTarget:
                         Math.round((nominalBase / targetCount) * 100) / 100,

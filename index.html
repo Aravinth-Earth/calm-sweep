@@ -273,22 +273,10 @@
                         </p>
 
                         <div class="game-actions" role="group" aria-label="Game controls">
-                            <button id="statsToggleBtn" class="action-btn" type="button" aria-label="Stats" aria-controls="statsBar" aria-expanded="false" data-i18n-aria="stats">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-6"/></svg>
-                                <span class="action-label" data-i18n="stats">Stats</span>
-                            </button>
-                            <button id="restartBtn" class="action-btn" type="button" aria-label="Restart" data-i18n-aria="restart">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
-                                <span class="action-label" data-i18n="restart">Restart</span>
-                            </button>
                             <button id="pauseBtn" class="action-btn" type="button" aria-pressed="false" aria-label="Pause" data-i18n-aria="pause">
                                 <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                                 <svg class="icon-resume" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
                                 <span class="action-label" id="pauseBtnLabel" data-i18n="pause">Pause</span>
-                            </button>
-                            <button id="backBtn" class="action-btn" type="button" aria-label="Home" data-i18n-aria="home">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>
-                                <span class="action-label" data-i18n="home">Home</span>
                             </button>
                         </div>
 
@@ -304,21 +292,30 @@
                             <div class="pause-card">
                                 <h3 id="pauseTitle" data-i18n="paused">Paused</h3>
                                 <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
-                                <button id="resumeBtn" class="btn btn-primary" type="button">
-                                    <span class="btn-label" data-i18n="resume">Resume</span>
-                                </button>
+                                <div class="pause-actions">
+                                    <button id="resumeBtn" class="btn btn-primary" type="button">
+                                        <span class="btn-label" data-i18n="resume">Resume</span>
+                                    </button>
+                                    <button id="backBtn" class="btn btn-compact" type="button">
+                                        <span class="btn-label" data-i18n="home">Home</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div id="levelBreak" class="pause-overlay level-break" hidden role="dialog" aria-modal="true" aria-labelledby="levelBreakTitle" aria-describedby="levelBreakSummary levelBreakCarry">
+                        <div id="levelBreak" class="pause-overlay level-break" hidden role="dialog" aria-modal="true" aria-labelledby="levelBreakTitle" aria-describedby="levelBreakPace levelBreakCarry">
                             <div class="pause-card break-card">
                                 <h3 id="levelBreakTitle" class="break-title">Level 1 cleared</h3>
-                                <p id="levelBreakSummary" class="break-line">
-                                    <span id="levelBreakTargets">4/4 targets</span>
-                                    <span class="break-sep" aria-hidden="true">·</span>
-                                    <span id="levelBreakPace">2.0s per target</span>
-                                </p>
-                                <p id="levelBreakCarry" class="break-carry">+2.0s added to the next level</p>
+                                <div class="break-stats">
+                                    <div class="break-stat" id="levelBreakPaceStat">
+                                        <span class="break-stat-label" data-i18n="breakAvgLabel">Avg / click</span>
+                                        <strong id="levelBreakPace" class="break-stat-value">0.54s</strong>
+                                    </div>
+                                    <div class="break-stat break-stat-carry" id="levelBreakCarryStat" hidden>
+                                        <span class="break-stat-label" data-i18n="breakSavedLabel">Time saved</span>
+                                        <strong id="levelBreakCarry" class="break-stat-value">+1.0s</strong>
+                                    </div>
+                                </div>
                                 <div class="break-actions">
                                     <button id="nextLevelBtn" class="btn btn-primary" type="button">Next</button>
                                     <button id="endSessionBtn" class="btn btn-compact" type="button">End</button>

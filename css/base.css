@@ -38,8 +38,13 @@
                 width: 100%;
                 display: flex;
                 align-items: flex-start;
-                justify-content: space-between;
+                justify-content: flex-end;
                 gap: 12px;
+            }
+
+            /* The eyebrow chip repeated the title; one name is enough. */
+            .topbar .eyebrow {
+                display: none;
             }
 
             .eyebrow {
@@ -69,12 +74,12 @@
             }
 
             h1 {
-                margin: 18px 0 10px;
+                margin: 14px 0 8px;
                 color: var(--clay-ink);
-                font-size: clamp(2.3rem, 7vw, 3.5rem);
-                line-height: 1.02;
+                font-size: clamp(1.75rem, 5vw, 2.8rem);
+                line-height: 1.04;
                 font-weight: 800;
-                letter-spacing: -0.025em;
+                letter-spacing: -0.02em;
             }
 
             .topbar .intro {
@@ -338,8 +343,10 @@
                 }
                 .shell.in-game .topbar h1,
                 .shell.sub-screen .topbar h1 {
-                    margin: 10px 0 4px;
-                    font-size: clamp(1.65rem, 5vw, 2rem);
+                    margin: 0;
+                    font-size: 1rem;
+                    letter-spacing: -0.01em;
+                    line-height: 1.2;
                 }
                 .shell.in-game .topbar .eyebrow,
                 .shell.sub-screen .topbar .eyebrow {
