@@ -31,6 +31,8 @@
                 statsHistory: document.getElementById("statsHistory"),
                 statsRecords: document.getElementById("statsRecords"),
                 statsTotalsTitle: document.getElementById("statsTotalsTitle"),
+                statsSoundTitle: document.getElementById("statsSoundTitle"),
+                soundStats: document.getElementById("soundStats"),
                 statsNote: document.getElementById("statsNote"),
                 resultsGrid: document.getElementById("resultsGrid"),
                 resultCard: document.getElementById("resultCard"),

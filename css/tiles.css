@@ -122,6 +122,19 @@
                 pointer-events: none;
             }
 
+            /* Shuffle telegraph: before anything moves, the open tiles quiver
+               in place with a ring so the shuffle is announced and the blocked
+               taps are visible. Reduced motion drops the quiver (global rule)
+               and keeps the ring for the short telegraph. */
+            .board-wrapper.shuffle-soon .tile:not(.done) {
+                animation: tileQuiver 320ms ease-in-out both;
+                box-shadow:
+                    inset 0 2px 1px var(--clay-hi),
+                    inset 0 -3px 0 var(--clay-lo),
+                    0 0 0 2px var(--clay-btn-a),
+                    0 6px 12px -4px var(--clay-drop);
+            }
+
             .game-note.is-shuffled #gameNoteText {
                 color: var(--clay-btn-a);
                 font-weight: 800;
