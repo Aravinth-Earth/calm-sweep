@@ -20,12 +20,12 @@
             });
             els.startBtn.addEventListener("click", startSession);
             els.viewStatsBtn.addEventListener("click", () => showScreen("stats"));
-            els.statsToggleBtn.addEventListener("click", toggleStatsBar);
+            els.statsToggleBtn?.addEventListener("click", toggleStatsBar);
             els.pauseBtn.addEventListener("click", () => setPaused(!state.paused));
             els.nextLevelBtn?.addEventListener("click", nextLevel);
             els.endSessionBtn?.addEventListener("click", endSessionFromBreak);
             els.resumeBtn.addEventListener("click", () => setPaused(false));
-            els.restartBtn.addEventListener("click", () => {
+            els.restartBtn?.addEventListener("click", () => {
                 if (typeof window.insights === "function")
                     window.insights(
                         "calm:quit",
@@ -42,7 +42,7 @@
                     );
                 startSession();
             });
-            els.backBtn.addEventListener("click", () => {
+            els.backBtn?.addEventListener("click", () => {
                 if (!state.ended && typeof window.insights === "function")
                     window.insights(
                         "calm:quit",

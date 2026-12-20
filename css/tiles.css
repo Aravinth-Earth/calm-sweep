@@ -114,6 +114,19 @@
                     forwards;
             }
 
+            .board-wrapper.tiles-moved .tile:not(.done) {
+                animation: clayPop 240ms ease;
+            }
+
+            .board-wrapper.reshuffling .tile {
+                pointer-events: none;
+            }
+
+            .game-note.is-shuffled #gameNoteText {
+                color: var(--clay-btn-a);
+                font-weight: 800;
+            }
+
             .game-board[data-paused="true"] .tile {
                 pointer-events: none;
             }

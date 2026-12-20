@@ -15,35 +15,37 @@
             function renderLevelBreak() {
                 const t = getLang();
                 const level = state.sessionRound;
-                const targets = Number(state.targetCount) || 0;
                 const pace = state._lastLevelPace;
                 if (els.levelBreakTitle) {
                     els.levelBreakTitle.textContent = tpl(t.levelCleared, {
                         level,
                     });
                 }
-                if (els.levelBreakTargets) {
-                    els.levelBreakTargets.textContent = tpl(t.breakTargets, {
-                        n: targets,
-                        total: targets,
-                    });
-                }
                 if (els.levelBreakPace) {
-                    els.levelBreakPace.textContent = tpl(t.breakPace, {
-                        s:
-                            pace !== null &&
-                            pace !== undefined &&
-                            Number.isFinite(Number(pace))
-                                ? Number(pace).toFixed(1)
-                                : "—",
-                    });
+                    const hasPace =
+                        pace !== null &&
+                        pace !== undefined &&
+                        Number.isFinite(Number(pace));
+                    if (els.levelBreakPaceStat) {
+                        els.levelBreakPaceStat.hidden = !hasPace;
+                    }
+                    els.levelBreakPace.textContent = hasPace
+                        ? tpl(t.breakSeconds, {
+                              s: Number(pace).toFixed(2),
+                          })
+                        : "";
                 }
                 if (els.levelBreakCarry) {
                     const carry = Number(state._lastCarry) || 0;
+                    if (els.levelBreakCarryStat) {
+                        els.levelBreakCarryStat.hidden = !(carry > 0);
+                    }
                     els.levelBreakCarry.textContent =
                         carry > 0
-                            ? tpl(t.breakCarry, { s: fmtSeconds1(carry) })
-                            : t.breakNoCarry;
+                            ? `+${tpl(t.breakSeconds, {
+                                  s: fmtSeconds1(carry),
+                              })}`
+                            : "";
                 }
                 if (els.nextLevelBtn) {
                     els.nextLevelBtn.textContent = t.nextBtn;
@@ -97,6 +99,9 @@
 
             function beginRound() {
                 closeLevelBreak();
+                if (typeof clearReshuffleFeedback === "function") {
+                    clearReshuffleFeedback();
+                }
                 clearTimer();
                 clearAdvance();
                 state.running = true;
@@ -347,6 +352,9 @@
                 clearTimer();
                 clearAdvance();
                 closeLevelBreak();
+                if (typeof clearReshuffleFeedback === "function") {
+                    clearReshuffleFeedback();
+                }
                 els.pauseOverlay.hidden = true;
                 els.pauseOverlay.classList.remove("active");
                 state._roundCleared = false;

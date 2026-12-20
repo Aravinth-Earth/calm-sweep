@@ -61,8 +61,7 @@
             function getRoundTargetCount(config) {
                 const bias = getAdaptiveTargetBias();
                 state.targetBias = bias;
-                const count = config.targetCount + bias;
-                return Math.max(2, Math.min(config.total - 2, count));
+                return pickTargetCount(config, bias);
             }
 
             function activePool(items, count) {
@@ -118,17 +117,27 @@
                         });
                     }
 
+                    const shapeCluster =
+                        config.clusterRate > 0
+                            ? makeShapeCluster(
+                                  state.target,
+                                  shapes,
+                                  colors,
+                              )
+                            : null;
                     while (items.length < total) {
-                        const shape =
-                            shapes[Math.floor(Math.random() * shapes.length)];
-                        if (shape.name === state.target.shape.name) continue;
-
-                        const color =
-                            colors[Math.floor(Math.random() * colors.length)];
+                        const tile = pickShapeDistractor(
+                            config,
+                            state.target,
+                            shapes,
+                            colors,
+                            Math.random,
+                            shapeCluster,
+                        );
                         items.push({
                             id: cryptoRandomId(),
-                            color,
-                            shape,
+                            color: tile.color,
+                            shape: tile.shape,
                             isTarget: false,
                             done: false,
                         });
@@ -144,60 +153,27 @@
                         });
                     }
 
-                    const nearMiss = config.nearMiss;
+                    const colorCluster =
+                        config.clusterRate > 0
+                            ? makeDecoyCluster(
+                                  state.target,
+                                  shapes,
+                                  colors,
+                              )
+                            : null;
                     while (items.length < total) {
-                        let color;
-                        let shape;
-                        if (Math.random() < nearMiss) {
-                            if (Math.random() < 0.5) {
-                                color = state.target.color;
-                                do {
-                                    shape =
-                                        shapes[
-                                            Math.floor(
-                                                Math.random() * shapes.length,
-                                            )
-                                        ];
-                                } while (
-                                    shape.name === state.target.shape.name
-                                );
-                            } else {
-                                shape = state.target.shape;
-                                do {
-                                    color =
-                                        colors[
-                                            Math.floor(
-                                                Math.random() * colors.length,
-                                            )
-                                        ];
-                                } while (
-                                    color.name === state.target.color.name
-                                );
-                            }
-                        } else {
-                            do {
-                                color =
-                                    colors[
-                                        Math.floor(
-                                            Math.random() * colors.length,
-                                        )
-                                    ];
-                                shape =
-                                    shapes[
-                                        Math.floor(
-                                            Math.random() * shapes.length,
-                                        )
-                                    ];
-                            } while (
-                                color.name === state.target.color.name &&
-                                shape.name === state.target.shape.name
-                            );
-                        }
-
+                        const tile = pickColorDistractor(
+                            config,
+                            state.target,
+                            shapes,
+                            colors,
+                            Math.random,
+                            colorCluster,
+                        );
                         items.push({
                             id: cryptoRandomId(),
-                            color,
-                            shape,
+                            color: tile.color,
+                            shape: tile.shape,
                             isTarget: false,
                             done: false,
                         });
