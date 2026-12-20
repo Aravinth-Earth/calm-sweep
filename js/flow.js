@@ -62,6 +62,11 @@
 
             function openLevelBreak() {
                 state.awaitingNext = true;
+                if (typeof window.insights === "function")
+                    window.insights(
+                        "calm:break",
+                        `${state.difficulty}:${insightField(state.sessionRound, 99)}:${formatCode()}`,
+                    );
                 renderLevelBreak();
                 els.statsBar.hidden = true;
                 els.statsToggleBtn?.setAttribute("aria-expanded", "false");

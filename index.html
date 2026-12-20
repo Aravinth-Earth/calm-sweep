@@ -158,18 +158,18 @@
                                 <div class="format-row">
                                     <span class="stat-label" id="formatLabel" data-i18n="format">Format</span>
                                     <div class="format-buttons" id="formatButtons" role="group" aria-labelledby="formatLabel">
-                                        <button class="chip format-btn active" data-format="classic" type="button" aria-pressed="true" data-i18n="formatClassic">Classic</button>
-                                        <button class="chip format-btn" data-format="nonstop" type="button" aria-pressed="false" data-i18n="formatNonstop">Non-stop</button>
-                                        <button class="chip format-btn" data-format="timed" type="button" aria-pressed="false" data-i18n="formatTimed">Timed</button>
+                                        <button class="chip format-btn active" data-format="classic" data-e="calm:format-classic" type="button" aria-pressed="true" data-i18n="formatClassic">Classic</button>
+                                        <button class="chip format-btn" data-format="nonstop" data-e="calm:format-nonstop" type="button" aria-pressed="false" data-i18n="formatNonstop">Non-stop</button>
+                                        <button class="chip format-btn" data-format="timed" data-e="calm:format-timed" type="button" aria-pressed="false" data-i18n="formatTimed">Timed</button>
                                     </div>
                                     <p class="format-desc" id="formatDesc"></p>
                                 </div>
                                 <div class="duration-row" id="durationRow" hidden>
                                     <span class="stat-label" id="durationLabel" data-i18n="duration">Duration</span>
                                     <div class="duration-buttons" id="durationButtons" role="group" aria-labelledby="durationLabel">
-                                        <button class="chip duration-btn" data-duration="60" type="button" aria-pressed="false" data-i18n="duration1">1 min</button>
-                                        <button class="chip duration-btn" data-duration="180" type="button" aria-pressed="false" data-i18n="duration3">3 min</button>
-                                        <button class="chip duration-btn active" data-duration="300" type="button" aria-pressed="true" data-i18n="duration5">5 min</button>
+                                        <button class="chip duration-btn" data-duration="60" data-e="calm:duration-60" type="button" aria-pressed="false" data-i18n="duration1">1 min</button>
+                                        <button class="chip duration-btn" data-duration="180" data-e="calm:duration-180" type="button" aria-pressed="false" data-i18n="duration3">3 min</button>
+                                        <button class="chip duration-btn active" data-duration="300" data-e="calm:duration-300" type="button" aria-pressed="true" data-i18n="duration5">5 min</button>
                                     </div>
                                 </div>
                             </div>
@@ -200,6 +200,7 @@
                                     id="resetStatsBtn"
                                     class="btn btn-compact"
                                     type="button"
+                                    data-e="calm:reset-stats"
                                 >
                                     <span class="btn-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6"/><path d="M5.5 15a7.5 7.5 0 1 0 1.6-7.8L4 10"/></svg>
@@ -228,7 +229,7 @@
                         <div class="stats-grid" id="lifetimeStats"></div>
                         <div class="stats-history" id="statsHistory"></div>
                         <div class="actions">
-                            <button id="statsBackBtn" class="btn btn-primary" type="button">
+                            <button id="statsBackBtn" class="btn btn-primary" type="button" data-e="calm:stats-back">
                                 <span class="btn-label" data-i18n="backHome">Back to home</span>
                             </button>
                         </div>
@@ -273,7 +274,7 @@
                         </p>
 
                         <div class="game-actions" role="group" aria-label="Game controls">
-                            <button id="pauseBtn" class="action-btn" type="button" aria-pressed="false" aria-label="Pause" data-i18n-aria="pause">
+                            <button id="pauseBtn" class="action-btn" type="button" data-e="calm:pause-btn" aria-pressed="false" aria-label="Pause" data-i18n-aria="pause">
                                 <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                                 <svg class="icon-resume" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5 19 12 8 18.5Z"/></svg>
                                 <span class="action-label" id="pauseBtnLabel" data-i18n="pause">Pause</span>
@@ -293,10 +294,10 @@
                                 <h3 id="pauseTitle" data-i18n="paused">Paused</h3>
                                 <p class="subtle" data-i18n="pausedBody">The board is hidden until you resume.</p>
                                 <div class="pause-actions">
-                                    <button id="resumeBtn" class="btn btn-primary" type="button">
+                                    <button id="resumeBtn" class="btn btn-primary" type="button" data-e="calm:resume-btn">
                                         <span class="btn-label" data-i18n="resume">Resume</span>
                                     </button>
-                                    <button id="backBtn" class="btn btn-compact" type="button">
+                                    <button id="backBtn" class="btn btn-compact" type="button" data-e="calm:home">
                                         <span class="btn-label" data-i18n="home">Home</span>
                                     </button>
                                 </div>
@@ -317,8 +318,8 @@
                                     </div>
                                 </div>
                                 <div class="break-actions">
-                                    <button id="nextLevelBtn" class="btn btn-primary" type="button">Next</button>
-                                    <button id="endSessionBtn" class="btn btn-compact" type="button">End</button>
+                                    <button id="nextLevelBtn" class="btn btn-primary" type="button" data-e="calm:next-level">Next</button>
+                                    <button id="endSessionBtn" class="btn btn-compact" type="button" data-e="calm:end-session">End</button>
                                 </div>
                             </div>
                         </div>
@@ -348,6 +349,7 @@
                                 id="playAgainBtn"
                                 class="btn btn-primary"
                                 type="button"
+                                data-e="calm:play-again"
                             >
                                 <span class="btn-label" id="playAgainBtnLabel" data-i18n="playAgain">Play again</span>
                             </button>
@@ -357,7 +359,7 @@
                                 </span>
                                 <span class="btn-label" id="copyResultBtnLabel" data-i18n="copyResult">Copy summary</span>
                             </button>
-                            <button id="homeBtn" class="btn btn-compact" type="button">
+                            <button id="homeBtn" class="btn btn-compact" type="button" data-e="calm:home">
                                 <span class="btn-label" id="homeBtnLabel" data-i18n="home">Home</span>
                             </button>
                         </div>
