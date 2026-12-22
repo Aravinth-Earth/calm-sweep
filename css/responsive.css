@@ -157,7 +157,7 @@
                 letter-spacing: -0.01em;
                 line-height: 1.2;
             }
-            .shell.in-game #siteHomeLink { order: 1; }
+            .shell.in-game #gameHomeBtn { order: 1; }
             .shell.in-game #soundBtn { order: 3; }
             .shell.in-game #gameThemeBtn { order: 4; }
             /* Help lives in the pause card and language is a device setting,

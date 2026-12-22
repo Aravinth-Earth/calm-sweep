@@ -48,7 +48,9 @@
                     );
                 startSession();
             });
-            els.backBtn?.addEventListener("click", () => {
+            // Every Home control inside a run leaves the run and returns to the
+            // game's own home screen (setup), never off to the site home.
+            const leaveRunToHome = () => {
                 if (!state.ended && typeof window.insights === "function")
                     window.insights(
                         "calm:quit",
@@ -66,26 +68,10 @@
                 if (typeof closeLevelBreak === "function") closeLevelBreak();
                 playSfx("ui.tap");
                 showScreen("home");
-            });
-            els.homeBtn.addEventListener("click", () => {
-                if (!state.ended && typeof window.insights === "function")
-                    window.insights(
-                        "calm:quit",
-                        `home:${state.sessionRound}:${formatCode()}`,
-                    );
-                if (!state.ended) reportGameEnd("home");
-                clearTimer();
-                clearAdvance();
-                state.running = false;
-                state.ended = true;
-                state.paused = false;
-                state.bonusSeconds = 0;
-                els.statsBar.hidden = true;
-                els.pauseOverlay.hidden = true;
-                if (typeof closeLevelBreak === "function") closeLevelBreak();
-                playSfx("ui.tap");
-                showScreen("home");
-            });
+            };
+            els.backBtn?.addEventListener("click", leaveRunToHome);
+            els.homeBtn?.addEventListener("click", leaveRunToHome);
+            els.gameHomeBtn?.addEventListener("click", leaveRunToHome);
             els.soundBtn.addEventListener("click", toggleSound);
             els.resetStatsBtn.addEventListener("click", () => {
                 playSfx("ui.tap");
