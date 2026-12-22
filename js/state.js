@@ -70,6 +70,7 @@
                 restartBtn: document.getElementById("restartBtn"),
                 backBtn: document.getElementById("backBtn"),
                 homeBtn: document.getElementById("homeBtn"),
+                gameHomeBtn: document.getElementById("gameHomeBtn"),
                 playAgainBtn: document.getElementById("playAgainBtn"),
                 resetStatsBtn: document.getElementById("resetStatsBtn"),
                 statsBackBtn: document.getElementById("statsBackBtn"),

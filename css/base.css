@@ -55,7 +55,6 @@
             .icon-btn .icon-moon { display: none; }
             html[data-theme="light"] .icon-btn .icon-sun { display: none; }
             html[data-theme="light"] .icon-btn .icon-moon { display: block; }
-            #siteHomeLink { text-decoration: none; }
             body.in-game > header.site-frame,
             body.in-game > footer.site-frame-foot {
                 display: none !important;
